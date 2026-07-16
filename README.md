@@ -12,9 +12,12 @@
   <img src="https://img.shields.io/badge/logo-javascript-blue?logo=javascript" alt="JavaScript" />
   <img src="https://img.shields.io/chrome-web-store/users/pgdiaifhpkncmcbbpmidjbebohbdjggb" alt="Chrome Web Store Users" />
 </div>
+</br>
 
 
-<br>
+  [Download the extension here!](https://chromewebstore.google.com/detail/posture-checker/pgdiaifhpkncmcbbpmidjbebohbdjggb)
+
+</br>
 <div align="left">
   <h1>🚀 Features 🚀</h1>
   <ul>
