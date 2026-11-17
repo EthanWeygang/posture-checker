@@ -1,11 +1,8 @@
 const quips = ["Check your posture!", "Are you sitting straight?", "You require back-up!", "Posture check!", "Sit up! Thank me later :)"];
 
-chrome.storage.sync.get(["started", "soundsOn"], function(result) {
-    if (result.started === undefined) {
-        chrome.storage.sync.set({ "started": false });
-        console.log("STORAGE SET TO DEFAULT");
-    }
+chrome.runtime.setUninstallURL("https://tally.so/r/VL0qRg");
 
+chrome.storage.sync.get(["soundsOn"], function(result) {
     if (result.soundsOn === undefined) {
         chrome.storage.sync.set({ "soundsOn": true });
         console.log("SOUNDS SET TO DEFAULT");
@@ -23,15 +20,7 @@ chrome.runtime.onInstalled.addListener((details) => {
         console.log("Extension installed for the first time");
     } else if (details.reason === "update") {
         // Try to restore alarm state after update
-        chrome.storage.sync.get(["started", "sliderval"], function(result) {
-            if (result.started === true && result.sliderval) {
-                chrome.alarms.create("Posture Alarm", {
-                    delayInMinutes: parseInt(result.sliderval),
-                    periodInMinutes: parseInt(result.sliderval)
-                });
-                console.log("RESTORED ALARM AFTER UPDATE FOR " + result.sliderval + " MINUTE(S)");
-            }
-        });
+        restoreAlarm();
         console.log("Extension updated from " + details.previousVersion + " to " + chrome.runtime.getManifest().version);
     }
 });
@@ -42,14 +31,17 @@ chrome.runtime.onMessage.addListener(function(request){ // Makes listener which 
 
     if (request.time){ //If message is to set an alarm
 
+        const interval = Math.max(1, parseInt(request.time) || 1);
         chrome.alarms.create("Posture Alarm", { //Create alarm
-            delayInMinutes: parseInt(request.time),
-            periodInMinutes: parseInt(request.time)
+            delayInMinutes: interval,
+            periodInMinutes: interval
         })
+        chrome.storage.local.set({"started": true, "interval": interval});
         console.log("ALARM CREATED FOR " + request.time + " MINUTE(S)");
     }
     else if (request.clear){ //If message is to clear alarm
         
+        chrome.storage.local.set({"started": false});
         chrome.alarms.clear("Posture Alarm", (wasCleared) => { //Clear alarm and recieve result
             if (wasCleared){
                 console.log("ALARM CLEARED");
@@ -73,26 +65,37 @@ chrome.alarms.onAlarm.addListener(() => { //Add listener which executes when ala
                 silent: !result.soundsOn,
                 requireInteraction: true
             };
-            const notificationId = "posture_" + Date.now();
-            chrome.notifications.create(notificationId, notif);
-            console.log("NOTIFICATION SENT");
+            // Reuse one id and clear the old reminder first so ignored ones don't pile up
+            chrome.notifications.clear("posture_reminder", function() {
+                chrome.notifications.create("posture_reminder", notif, function() {
+                    if (chrome.runtime.lastError) {
+                        console.error("NOTIFICATION FAILED: " + chrome.runtime.lastError.message);
+                    } else {
+                        console.log("NOTIFICATION SENT");
+                    }
+                });
+            });
     })
 });
 
 // Restore the timer state when Chrome starts up
-chrome.runtime.onStartup.addListener(() => {
-    chrome.storage.sync.get(["started", "sliderval"], function(result) {
-        // If the timer was active when Chrome was closed, restart it
-        if (result.started === true && result.sliderval) {
-            chrome.alarms.create("Posture Alarm", {
-                delayInMinutes: parseInt(result.sliderval),
-                periodInMinutes: parseInt(result.sliderval)
-            });
-            console.log("RESTORED ALARM ON STARTUP FOR " + result.sliderval + " MINUTE(S)");
-        } else {
-            // Otherwise reset to default state
-            chrome.storage.sync.set({"started": false});
-            console.log("Chrome Starting, popup reset to default");
+chrome.runtime.onStartup.addListener(restoreAlarm);
+
+// Recreates the alarm if the timer was running on this device. Timer state lives in
+// storage.local because alarms are per-device and storage.sync would leak it to other devices.
+function restoreAlarm() {
+    chrome.storage.local.get(["started", "interval"], function(result) {
+        if (result.started !== true || !result.interval) {
+            chrome.storage.local.set({"started": false});
+            return;
         }
+        chrome.alarms.get("Posture Alarm", function(alarm) {
+            if (alarm) return; // Alarm survived, nothing to do
+            chrome.alarms.create("Posture Alarm", {
+                delayInMinutes: result.interval,
+                periodInMinutes: result.interval
+            });
+            console.log("RESTORED ALARM FOR " + result.interval + " MINUTE(S)");
+        });
     });
-});
+}

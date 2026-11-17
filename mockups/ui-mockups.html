@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posture Checker UI Mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal: #6ecacd;
+  --teal-dark: #64b8ba;
+  --teal-deep: #3f9497;
+  --teal-tint: #e9f7f7;
+  --ink: #23393a;
+  --muted: #6f8586;
+  --line: #e7e7e7;
+  --warn: #b3261e;
+  --warn-tint: #fdecea;
+  --page: #f4f7f7;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 32px 16px 64px;
+  background: var(--page); color: var(--ink);
+  font-family: 'DM Sans', sans-serif;
+}
+header.page { max-width: 1100px; margin: 0 auto 32px; }
+header.page h1 { margin: 0 0 6px; font-size: 28px; font-weight: 900; }
+header.page p { margin: 0; color: var(--muted); max-width: 680px; line-height: 1.5; }
+section.option { max-width: 1100px; margin: 0 auto 48px; }
+section.option h2 { font-size: 20px; margin: 0 0 4px; font-weight: 900; }
+section.option h2 span { color: var(--teal-deep); }
+section.option > p { margin: 0 0 18px; color: var(--muted); line-height: 1.5; max-width: 760px; }
+.row { display: flex; gap: 24px; flex-wrap: wrap; }
+.frame { display: flex; flex-direction: column; gap: 8px; }
+.frame .label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+
+/* Popup shell, roughly Chrome's popup size */
+.popup {
+  width: 300px; background: #fff; border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08);
+  overflow: hidden; text-align: center;
+}
+button { font-family: inherit; cursor: pointer; }
+
+/* Shared slider in the existing style */
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; background: transparent; margin: 0; }
+input[type=range]:focus { outline: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 10px; background: var(--teal); border: 2px solid var(--teal-dark); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 30px; margin-top: -12px; border-radius: 20px; background: #fff; border: 2px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 10px; background: var(--teal); border: 2px solid var(--teal-dark); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 30px; border-radius: 20px; background: #fff; border: 2px solid var(--line); }
+input[type=range]:disabled { opacity: .45; }
+
+.warn {
+  display: flex; gap: 8px; align-items: flex-start; text-align: left;
+  background: var(--warn-tint); color: var(--warn);
+  font-size: 12.5px; line-height: 1.4; padding: 10px 12px; border-radius: 8px;
+}
+.warn b { display: block; }
+
+/* ---------- Option A: Progress ring ---------- */
+.a { padding: 18px 20px 20px; }
+.a .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.a .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 15px; }
+.a .brand img { width: 22px; height: 22px; }
+.icon-btn {
+  width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line);
+  background: #fff; display: grid; place-items: center; color: var(--teal-deep);
+  box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: .2s;
+}
+.icon-btn:hover { border-color: var(--teal); }
+.icon-btn svg { width: 16px; height: 16px; }
+.ring { position: relative; width: 170px; height: 170px; margin: 6px auto 4px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring .disc {
+  position: absolute; inset: 14px; border-radius: 50%; background: var(--teal);
+  box-shadow: 0 8px 16px rgba(0,0,0,.2); display: grid; place-content: center; color: #fff;
+}
+.ring .num { font-size: 50px; font-weight: 900; line-height: 1; }
+.ring .unit { font-size: 13px; font-weight: 500; opacity: .9; }
+.a .hint { font-size: 13px; color: var(--muted); margin: 6px 0 12px; min-height: 18px; }
+.chips { display: flex; gap: 6px; justify-content: center; margin: 4px 0 14px; }
+.chip {
+  border: 2px solid var(--line); background: #fff; color: var(--teal-deep);
+  border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700;
+}
+.chip.on { background: var(--teal); border-color: var(--teal); color: #fff; }
+.primary {
+  width: 100%; height: 48px; border-radius: 14px; border: 2px solid var(--teal);
+  background: var(--teal); color: #fff; font-size: 18px; font-weight: 900;
+  box-shadow: 0 4px 8px rgba(0,0,0,.15); transition: .15s;
+}
+.primary:hover { background: var(--teal-dark); border-color: var(--teal-dark); }
+.primary.stop { background: #fff; color: var(--teal-deep); border-color: var(--line); }
+.primary.stop:hover { border-color: var(--teal); }
+
+/* ---------- Option B: Card stack ---------- */
+.b { text-align: left; }
+.b .head { background: var(--teal); color: #fff; padding: 16px 18px 46px; position: relative; }
+.b .head .title { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; }
+.b .head .title img { width: 22px; height: 22px; filter: brightness(0) invert(1); }
+.b .head .status { margin-top: 4px; font-size: 13px; opacity: .92; display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: #fff; opacity: .5; }
+.dot.live { opacity: 1; box-shadow: 0 0 0 3px rgba(255,255,255,.35); }
+.b .card {
+  margin: -32px 14px 0; background: #fff; border-radius: 14px; padding: 16px;
+  box-shadow: 0 6px 16px rgba(0,0,0,.12); position: relative;
+}
+.b .card .lbl { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.b .bignum { display: flex; align-items: baseline; gap: 6px; margin: 4px 0 6px; }
+.b .bignum .n { font-size: 44px; font-weight: 900; color: var(--teal-deep); line-height: 1; }
+.b .bignum .u { color: var(--muted); font-weight: 500; }
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.b .body { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.b .actions { display: flex; gap: 8px; }
+.b .actions .primary { flex: 1; }
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border: 2px solid var(--line); border-radius: 12px; font-size: 14px; font-weight: 500;
+}
+.switch { width: 40px; height: 22px; border-radius: 999px; background: var(--line); position: relative; border: none; padding: 0; transition: .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: .2s; }
+.switch.on { background: var(--teal); }
+.switch.on::after { left: 21px; }
+
+/* ---------- Option C: Classic, polished ---------- */
+.c { padding: 20px 20px 18px; }
+.c .q { font-weight: 700; font-size: 15px; margin: 0 0 14px; }
+.c .circle {
+  width: 150px; height: 150px; border-radius: 50%; margin: 0 auto 6px; background: var(--teal);
+  box-shadow: 0 8px 16px rgba(0,0,0,.2); display: grid; place-content: center; color: #fff;
+  transition: background .3s;
+}
+.c .circle.live { animation: breathe 3s ease-in-out infinite; }
+@keyframes breathe { 0%,100% { box-shadow: 0 8px 16px rgba(0,0,0,.2), 0 0 0 0 rgba(110,202,205,.5); } 50% { box-shadow: 0 8px 16px rgba(0,0,0,.2), 0 0 0 12px rgba(110,202,205,0); } }
+.c .circle .num { font-size: 50px; font-weight: 900; line-height: 1; }
+.c .circle .unit { font-size: 13px; font-weight: 500; }
+.c .sub { font-size: 13px; color: var(--muted); margin: 8px 0 10px; min-height: 18px; }
+.c .btns { display: flex; gap: 10px; justify-content: center; margin-top: 14px; }
+.c .btn {
+  width: 110px; height: 48px; border-radius: 14px; border: 2px solid var(--line); background: #fff;
+  color: var(--teal); font-size: 18px; font-weight: 900; box-shadow: 0 4px 8px rgba(0,0,0,.15);
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: .15s;
+}
+.c .btn:hover { border-color: var(--teal); }
+.c .btn.fill { background: var(--teal); border-color: var(--teal); color: #fff; }
+.c .btn svg { width: 16px; height: 16px; }
+.c .warn { margin-bottom: 12px; }
+
+.notes { max-width: 1100px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.notes h2 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
+.notes ul { margin: 0; padding-left: 20px; line-height: 1.6; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<header class="page">
+  <h1>Posture Checker: popup redesign</h1>
+  <p>Three directions that keep the current teal (#6ECACD), DM Sans, the big white number in a teal circle, and the chunky slider. Each is shown idle, running, and with notifications blocked. The sliders, chips and toggles work, so you can try them.</p>
+</header>
+
+<!-- ================= OPTION A ================= -->
+<section class="option">
+  <h2>A. <span>Progress ring</span></h2>
+  <p>The circle gets a ring that drains until the next reminder, so you can see the timer is working. Preset chips cover the common intervals, and the slider is there for anything else. Mute moves to a small icon button in the corner.</p>
+  <div class="row">
+    <div class="frame"><div class="label">Idle</div>
+      <div class="popup a" data-a>
+        <div class="top"><div class="brand"><img src="../content/48x48_trans.png" alt="">Posture Checker</div>
+          <button class="icon-btn" title="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#e9f7f7" stroke-width="6"/></svg>
+          <div class="disc"><div class="num" data-num>20</div><div class="unit">minutes</div></div></div>
+        <div class="hint">Remind me every…</div>
+        <div class="chips"><button class="chip">15</button><button class="chip on">20</button><button class="chip">30</button><button class="chip">45</button></div>
+        <input type="range" min="1" max="60" value="20">
+        <div style="height:14px"></div>
+        <button class="primary">Start</button>
+      </div>
+    </div>
+    <div class="frame"><div class="label">Running</div>
+      <div class="popup a">
+        <div class="top"><div class="brand"><img src="../content/48x48_trans.png" alt="">Posture Checker</div>
+          <button class="icon-btn" title="Mute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg></button></div>
+        <div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#e9f7f7" stroke-width="6"/><circle cx="50" cy="50" r="46" fill="none" stroke="#3f9497" stroke-width="6" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="101"/></svg>
+          <div class="disc"><div class="num">13</div><div class="unit">min left</div></div></div>
+        <div class="hint">Every 20 minutes · next at 2:45 PM</div>
+        <div class="chips" style="opacity:.45;pointer-events:none"><button class="chip">15</button><button class="chip on">20</button><button class="chip">30</button><button class="chip">45</button></div>
+        <input type="range" min="1" max="60" value="20" disabled>
+        <div style="height:14px"></div>
+        <button class="primary stop">Stop</button>
+      </div>
+    </div>
+    <div class="frame"><div class="label">Notifications blocked</div>
+      <div class="popup a">
+        <div class="top"><div class="brand"><img src="../content/48x48_trans.png" alt="">Posture Checker</div>
+          <button class="icon-btn" title="Unmute" style="color:#6f8586"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg></button></div>
+        <div class="warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><div><b>Reminders can't show</b>Notifications are turned off for Posture Checker. Check Chrome's settings and your system's Focus / Do Not Disturb.</div></div>
+        <div class="ring" style="width:140px;height:140px"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#e9f7f7" stroke-width="6"/></svg>
+          <div class="disc"><div class="num" style="font-size:42px">20</div><div class="unit">minutes</div></div></div>
+        <div style="height:10px"></div>
+        <button class="primary">Start</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION B ================= -->
+<section class="option">
+  <h2>B. <span>Card stack</span></h2>
+  <p>A teal header shows the status at a glance ("Off" or "Next reminder in 13 min"), and a white card on top of it holds the interval. Sound becomes a labelled switch, so it's clear what Mute does. It looks more like a settings panel and leaves room for more options later.</p>
+  <div class="row">
+    <div class="frame"><div class="label">Idle</div>
+      <div class="popup b" data-b>
+        <div class="head"><div class="title"><img src="../content/48x48_trans.png" alt="">Posture Checker</div><div class="status"><span class="dot"></span>Off</div></div>
+        <div class="card"><div class="lbl">Remind me every</div>
+          <div class="bignum"><span class="n" data-num>20</span><span class="u">minutes</span></div>
+          <input type="range" min="1" max="60" value="20"><div class="ticks"><span>1</span><span>15</span><span>30</span><span>45</span><span>60</span></div></div>
+        <div class="body">
+          <div class="toggle-row">Play sound<button class="switch on" aria-label="Sound"></button></div>
+          <div class="actions"><button class="primary">Start reminders</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame"><div class="label">Running</div>
+      <div class="popup b">
+        <div class="head"><div class="title"><img src="../content/48x48_trans.png" alt="">Posture Checker</div><div class="status"><span class="dot live"></span>Next reminder in 13 min</div></div>
+        <div class="card"><div class="lbl">Remind me every</div>
+          <div class="bignum"><span class="n">20</span><span class="u">minutes</span></div>
+          <input type="range" min="1" max="60" value="20" disabled><div class="ticks"><span>1</span><span>15</span><span>30</span><span>45</span><span>60</span></div></div>
+        <div class="body">
+          <div class="toggle-row">Play sound<button class="switch on" aria-label="Sound"></button></div>
+          <div class="actions"><button class="primary stop">Stop</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame"><div class="label">Notifications blocked</div>
+      <div class="popup b">
+        <div class="head" style="background:#b3261e"><div class="title"><img src="../content/48x48_trans.png" alt="">Posture Checker</div><div class="status"><span class="dot"></span>Reminders can't show</div></div>
+        <div class="card"><div class="warn" style="background:none;padding:0"><div><b>Notifications are off</b>Turn them on for Posture Checker in Chrome's settings, and check your system's Focus / Do Not Disturb.</div></div></div>
+        <div class="body">
+          <div class="toggle-row">Play sound<button class="switch on" aria-label="Sound"></button></div>
+          <div class="actions"><button class="primary">Start reminders</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= OPTION C ================= -->
+<section class="option">
+  <h2>C. <span>Classic, polished</span></h2>
+  <p>The closest to what you have now: same layout, same circle, same two buttons. The changes are tidier spacing, a softer button shape, icons on the buttons, a gentle pulse on the circle while it's running, and one line of status text under it.</p>
+  <div class="row">
+    <div class="frame"><div class="label">Idle</div>
+      <div class="popup c" data-c>
+        <p class="q">How often should I remind you?</p>
+        <div class="circle"><div class="num" data-num>20</div><div class="unit">minutes</div></div>
+        <div class="sub">&nbsp;</div>
+        <input type="range" min="1" max="60" value="20">
+        <div class="btns">
+          <button class="btn fill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start</button>
+          <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>Mute</button>
+        </div>
+      </div>
+    </div>
+    <div class="frame"><div class="label">Running</div>
+      <div class="popup c">
+        <p class="q">How often should I remind you?</p>
+        <div class="circle live"><div class="num">20</div><div class="unit">minutes</div></div>
+        <div class="sub">Running · next reminder in 13 min</div>
+        <input type="range" min="1" max="60" value="20" disabled>
+        <div class="btns">
+          <button class="btn"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>Stop</button>
+          <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>Mute</button>
+        </div>
+      </div>
+    </div>
+    <div class="frame"><div class="label">Notifications blocked</div>
+      <div class="popup c">
+        <div class="warn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><div><b>Reminders can't show</b>Notifications are off for Posture Checker. Check Chrome's settings and Focus / Do Not Disturb.</div></div>
+        <div class="circle" style="width:120px;height:120px"><div class="num" style="font-size:40px">20</div><div class="unit">minutes</div></div>
+        <input type="range" min="1" max="60" value="20" style="margin-top:10px">
+        <div class="btns">
+          <button class="btn fill"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>Start</button>
+          <button class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/></svg>Mute</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="notes">
+  <h2>Notes for building whichever you pick</h2>
+  <ul>
+    <li>"Next reminder in 13 min" comes from <code>chrome.alarms.get("Posture Alarm")</code> and its <code>scheduledTime</code>, so it needs no new permissions.</li>
+    <li>The blocked state is the <code>getPermissionLevel</code> check that's already in <code>popup.js</code>.</li>
+    <li>On macOS the sound control stays hidden, as it is now.</li>
+    <li>All three fit in Chrome's popup without scrolling, which the current fixed <code>html { height: 300px }</code> doesn't always manage.</li>
+  </ul>
+</div>
+
+<script>
+// Make the idle mockups interactive: slider and chips update the number
+document.querySelectorAll('[data-a],[data-b],[data-c]').forEach(function (p) {
+  var range = p.querySelector('input[type=range]');
+  var num = p.querySelector('[data-num]');
+  var chips = p.querySelectorAll('.chip');
+  function sync(v) {
+    num.textContent = v;
+    chips.forEach(function (c) { c.classList.toggle('on', c.textContent === String(v)); });
+  }
+  range.addEventListener('input', function () { sync(range.value); });
+  chips.forEach(function (c) { c.addEventListener('click', function () { range.value = c.textContent; sync(c.textContent); }); });
+});
+document.querySelectorAll('.switch').forEach(function (s) { s.addEventListener('click', function () { s.classList.toggle('on'); }); });
+</script>
+</body>
+</html>
