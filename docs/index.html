@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacy policy for the Posture Checker Chrome extension.">
+  <title>Privacy Policy · Posture Checker</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; color: #18352b; background: #f4f8f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 3rem 1.25rem; }
+    main { max-width: 760px; margin: auto; padding: clamp(1.5rem, 5vw, 3.5rem); background: #fff; border: 1px solid #dbe6df; border-radius: 20px; }
+    .brand { margin: 0 0 2rem; font-weight: 700; color: #35704f; }
+    h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.15; margin: 0 0 .75rem; letter-spacing: -.04em; }
+    h2 { margin: 2rem 0 .5rem; font-size: 1.25rem; line-height: 1.4; }
+    p, ul { margin: .75rem 0; }
+    li { margin: .4rem 0; }
+    a { color: #17633d; text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid #35704f; outline-offset: 4px; }
+    .date, footer { color: #52655a; font-size: .95rem; }
+    .summary { padding: 1rem 1.25rem; background: #edf5ef; border-left: 3px solid #35704f; border-radius: 0 8px 8px 0; margin: 1.75rem 0; }
+    code { font-size: .95em; overflow-wrap: anywhere; }
+    footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid #dbe6df; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #e0ece4; background: #101a15; }
+      main { background: #18241d; border-color: #33463a; }
+      .brand, a { color: #9ddab0; }
+      .date, footer { color: #b1c4b6; }
+      .summary { background: #233b2c; border-color: #9ddab0; }
+      footer { border-color: #33463a; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <p class="brand">Posture Checker</p>
+  <h1>Privacy policy</h1>
+  <p class="date">Last updated: 29 November 2026</p>
+  <p>This policy explains how Posture Checker, the Chrome extension maintained by EthanWeygang, handles information. It covers the extension, its anonymous interaction analytics, and this policy website.</p>
+  <div class="summary">Posture Checker provides posture reminder notifications. It does not require an account or collect your browsing history. Versions with click analytics send a small event record to Supabase when you use the specific controls described below.</div>
+
+  <h2>Settings stored by Chrome</h2>
+  <p>The extension stores reminder preferences, including the chosen interval, sound preference, and operating-system category, using Chrome storage. Preferences in Chrome Sync may be synced through your Google account when Chrome Sync is enabled. Timer state and its interval are stored locally on your device. These settings are used to operate reminders and are not included in the analytics sent to Supabase.</p>
+
+  <h2>Anonymous interaction analytics</h2>
+  <p>When you interact with the following controls, versions with analytics send an event to our Supabase project:</p>
+  <ul>
+    <li><code>test_clicked</code>: sending or retrying a test reminder on the welcome/help page.</li>
+    <li><code>test_worked</code>: choosing “Yes, I saw it”.</li>
+    <li><code>test_failed</code>: choosing “No, or I only heard a beep”.</li>
+    <li><code>coffee_clicked</code>: clicking a Buy Me a Coffee link on the welcome/help page or popup.</li>
+    <li><code>review_clicked</code>: clicking “Leave a review” in the popup.</li>
+  </ul>
+  <p>Each record contains the event name, the originating extension page (<code>welcome</code> or <code>popup</code>), the extension version, a database-generated record number, and a server-generated timestamp. We use these records to count interactions and understand notification setup reliability and feature usage.</p>
+  <p>The event payload does not contain a name, email address, user or installation identifier, browsing history, visited-page URLs, page content, or health measurements. The extension does not measure your posture. It does not attach cookies to analytics requests or use analytics cookies, advertising identifiers, or fingerprinting. These counts are interactions, not unique-user counts.</p>
+
+  <h2>Service providers and network information</h2>
+  <p>Analytics records are stored with <a href="https://supabase.com/privacy">Supabase</a>. Requests use HTTPS. Supabase necessarily receives the connecting IP address and standard request metadata and may retain them in its normal infrastructure and security logs. We do not add IP addresses to the events table or implement additional IP logging.</p>
+  <p>The popup and welcome/help page request fonts from Google Fonts. Google receives network information such as your IP address and request headers when those requests occur. See <a href="https://developers.google.com/fonts/faq/privacy">Google Fonts privacy information</a> and <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a>.</p>
+  <p>This policy website is hosted on GitHub Pages. GitHub may process IP addresses and other technical information when you visit it, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. This policy page contains no analytics scripts, external fonts, or embedded third-party content.</p>
+
+  <h2>Sharing and use</h2>
+  <p>We do not sell analytics records or use them for advertising, credit decisions, or profiling individual users. The developer accesses the records to operate and improve Posture Checker. Supabase processes them to provide database hosting. Information may also be disclosed when required by applicable law.</p>
+
+  <h2>Retention and your choices</h2>
+  <p>Analytics records currently have no automatic deletion schedule and remain in the database until the developer deletes them. Infrastructure logs and backups follow the relevant providers’ retention practices. Chrome controls retention and syncing of extension settings.</p>
+  <p>The extension currently has no analytics opt-out switch. Events are sent only for the listed interactions; disabling or uninstalling the extension stops future extension analytics requests. Uninstalling does not erase events already stored in Supabase. Because the event records contain no user or installation identifier, we cannot reliably identify which records belong to a particular person. You may contact the maintainer with privacy questions or requests; please do not send sensitive information through public GitHub issues.</p>
+
+  <h2>Links and optional feedback</h2>
+  <p>Buy Me a Coffee and Chrome Web Store review links open those services, whose own privacy policies apply. The extension records the link click, not whether you make a donation, submit a review, or what you write. Posture Checker also opens an optional <a href="https://tally.so/r/VL0qRg">Tally feedback form</a> after uninstalling. Anything you choose to submit is handled through Tally and may be received by the maintainer; see <a href="https://tally.so/help/privacy-policy">Tally’s Privacy Policy</a>. Do not include sensitive personal information in optional feedback.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>We update this page when our data practices change and revise the date above. Where required, material changes will also be disclosed in the extension.</p>
+
+  <h2>Contact</h2>
+  <p>Contact the maintainer through the <a href="https://github.com/EthanWeygang/posture-checker/issues">Posture Checker GitHub issue tracker</a>. Issues are public, so please use them for general privacy questions and to request a private contact method rather than posting personal information.</p>
+  <footer><a href="https://github.com/EthanWeygang/posture-checker">Posture Checker on GitHub</a></footer>
+</main>
+</body>
+</html>
