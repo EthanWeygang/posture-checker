@@ -37,7 +37,7 @@
   <h1>Privacy policy</h1>
   <p class="date">Last updated: 29 November 2026</p>
   <p>This policy explains how Posture Checker, the Chrome extension maintained by EthanWeygang, handles information. It covers the extension, its anonymous interaction analytics, and this policy website.</p>
-  <div class="summary">Posture Checker provides posture reminder notifications. It does not require an account or collect your browsing history. Versions with click analytics send a small event record to Supabase when you use the specific controls described below.</div>
+  <div class="summary">Posture Checker provides posture reminder notifications. It does not require an account or collect your browsing history. Versions with analytics send a small event record to Supabase when you use the specific controls described below, including starting a reminder timer.</div>
 
   <h2>Settings stored by Chrome</h2>
   <p>The extension stores reminder preferences, including the chosen interval, sound preference, and operating-system category, using Chrome storage. Preferences in Chrome Sync may be synced through your Google account when Chrome Sync is enabled. Timer state and its interval are stored locally on your device. These settings are used to operate reminders and are not included in the analytics sent to Supabase.</p>
@@ -50,6 +50,7 @@
     <li><code>test_failed</code>: choosing “No, or I only heard a beep”.</li>
     <li><code>coffee_clicked</code>: clicking a Buy Me a Coffee link on the welcome/help page or popup.</li>
     <li><code>review_clicked</code>: clicking “Leave a review” in the popup.</li>
+    <li><code>timer_started</code>: successfully creating a reminder timer after pressing Start in the popup. Automatic timer restoration and recurring reminder notifications do not produce this event.</li>
   </ul>
   <p>Each record contains the event name, the originating extension page (<code>welcome</code> or <code>popup</code>), the extension version, a database-generated record number, and a server-generated timestamp. We use these records to count interactions and understand notification setup reliability and feature usage.</p>
   <p>The event payload does not contain a name, email address, user or installation identifier, browsing history, visited-page URLs, page content, or health measurements. The extension does not measure your posture. It does not attach cookies to analytics requests or use analytics cookies, advertising identifiers, or fingerprinting. These counts are interactions, not unique-user counts.</p>
