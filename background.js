@@ -18,6 +18,7 @@ chrome.runtime.getPlatformInfo(function(result){
 chrome.runtime.onInstalled.addListener((details) => {
     if (details.reason === "install") {
         console.log("Extension installed for the first time");
+        chrome.tabs.create({url: "welcome.html"}); // Walk new users through testing notifications
     } else if (details.reason === "update") {
         // Try to restore alarm state after update
         restoreAlarm();
@@ -49,12 +50,17 @@ chrome.runtime.onMessage.addListener(function(request){ // Makes listener which 
             else { 
                 console.log("ATTEMPTED CLEAR BUT NO ALARMS FOUND")
             }
-        }); 
-        
+        });
+
+    }
+    else if (request.test){ //If message is to send a test reminder from the welcome page
+        showReminder();
     };
 });
 
-chrome.alarms.onAlarm.addListener(() => { //Add listener which executes when alarm finishes
+chrome.alarms.onAlarm.addListener(showReminder); //Add listener which executes when alarm finishes
+
+function showReminder() {
     chrome.storage.sync.get("soundsOn", function(result) {
             const randomQuip = quips[Math.floor(Math.random() * quips.length)];
             var notif = {
@@ -65,9 +71,14 @@ chrome.alarms.onAlarm.addListener(() => { //Add listener which executes when ala
                 silent: !result.soundsOn,
                 requireInteraction: true
             };
-            // Reuse one id and clear the old reminder first so ignored ones don't pile up
-            chrome.notifications.clear("posture_reminder", function() {
-                chrome.notifications.create("posture_reminder", notif, function() {
+            // Clear old reminders so ignored ones don't pile up, but give each new one its own id:
+            // reusing an id makes Windows treat it as an update to the old toast, which plays
+            // the sound without showing a banner
+            chrome.notifications.getAll(function(existing) {
+                Object.keys(existing).forEach(function(id) {
+                    chrome.notifications.clear(id);
+                });
+                chrome.notifications.create("posture_" + Date.now(), notif, function() {
                     if (chrome.runtime.lastError) {
                         console.error("NOTIFICATION FAILED: " + chrome.runtime.lastError.message);
                     } else {
@@ -76,7 +87,7 @@ chrome.alarms.onAlarm.addListener(() => { //Add listener which executes when ala
                 });
             });
     })
-});
+}
 
 // Restore the timer state when Chrome starts up
 chrome.runtime.onStartup.addListener(restoreAlarm);

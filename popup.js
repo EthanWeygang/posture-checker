@@ -18,7 +18,7 @@ $(document).ready(function() {
         showInterval();
 
         if (result.os === "mac"){
-            $("#sounds").remove()
+            $("#soundrow").remove() // Sound can't be controlled on macOS
         }
         else if (result.soundsOn === false) {
             setMutedLook(true);
@@ -79,8 +79,19 @@ $(document).ready(function() {
     }
 
     function setMutedLook(muted) {
-        $("#sounds").toggleClass("muted", muted).attr("title", muted ? "Unmute" : "Mute");
+        $("#sounds").toggleClass("on", !muted).attr("title", muted ? "Unmute" : "Mute");
     }
+
+    // Opens and closes the settings menu; clicking anywhere else closes it
+    $(document).on("click", "#settingsbutton", function(event){
+        event.stopPropagation();
+        $("#settingsmenu").prop("hidden", !$("#settingsmenu").prop("hidden"));
+    });
+    $(document).on("click", function(event){
+        if (!$(event.target).closest("#settingsmenu").length) {
+            $("#settingsmenu").prop("hidden", true);
+        }
+    });
 
     // Toggles timer
     $(document).on("click", "#startbutton", function(){

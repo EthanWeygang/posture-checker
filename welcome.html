@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome to Posture Checker</title>
+    <script src="welcome.js"></script>
+    <link rel="stylesheet" href="welcome.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <main class="card">
+        <img class="logo" src="content/128x128_trans.png" alt="">
+        <h1>Welcome to Posture Checker</h1>
+        <p class="lead">Before you start, let's make sure your reminders actually show up on screen.</p>
+
+        <section class="step">
+            <span class="num">1</span>
+            <div>
+                <h2>Send a test reminder</h2>
+                <p>Click the button and watch the corner of your screen.</p>
+                <button id="testbutton" class="primary">Send test reminder</button>
+            </div>
+        </section>
+
+        <section class="step" id="askstep" hidden>
+            <span class="num">2</span>
+            <div>
+                <h2>Did a reminder pop up?</h2>
+                <div class="choices">
+                    <button id="yesbutton" class="choice">Yes, I saw it</button>
+                    <button id="nobutton" class="choice">No, or I only heard a beep</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="success" class="result good" hidden>
+            <h2>You're all set!</h2>
+            <p>Click the Posture Checker icon in your toolbar, pick how often you want reminding, and press <b>Start</b>. You can close this tab.</p>
+        </section>
+
+        <section id="fix" class="result" hidden>
+            <h2>Let's fix that</h2>
+
+            <div class="os win">
+                <h3>On Windows</h3>
+                <ol>
+                    <li>Open <b>Settings → System → Notifications</b>.</li>
+                    <li>Make sure <b>Notifications</b> is on at the top, and <b>Do not disturb</b> is off.</li>
+                    <li>Scroll down and click <b>Google Chrome</b>.
+                        <figure class="shot">
+                            <div class="frame">
+                                <img src="content/win-notifications.png" alt="Windows notification settings with Notifications, Do not disturb and Google Chrome circled">
+                                <span class="mark" style="left:76.1%;top:16.4%;width:9.2%;height:7.1%"></span>
+                                <span class="mark" style="left:78%;top:26.5%;width:7.7%;height:6.8%"></span>
+                                <span class="mark" style="left:16.2%;top:88.8%;width:69.1%;height:7.7%"></span>
+                            </div>
+                        </figure>
+                    </li>
+                    <li>Turn notifications <b>On</b>, and tick <b>Show notification banners</b>. If banners are off, you'll hear a beep but nothing pops up.
+                        <figure class="shot crop">
+                            <div class="frame">
+                                <img src="content/win-chrome-banners.png" alt="Google Chrome notification settings with the On switch and Show notification banners circled">
+                                <span class="mark" style="left:15.8%;top:13.9%;width:10.4%;height:5%"></span>
+                                <span class="mark" style="left:15.6%;top:35.3%;width:22.2%;height:4%"></span>
+                            </div>
+                        </figure>
+                    </li>
+                    <li>Check <b>Focus</b> isn't running. Windows also hides pop-ups while you're playing a game or using an app full screen.</li>
+                </ol>
+            </div>
+
+            <div class="os mac">
+                <h3>On macOS</h3>
+                <ol>
+                    <li>Open <b>System Settings → Notifications</b>.</li>
+                    <li>Click <b>Google Chrome</b> (or <b>Google Chrome Helper (Alerts)</b> if you see it). Turn on <b>Allow notifications</b>, and set the style to <b>Banners</b> or <b>Alerts</b>, not <b>None</b>.</li>
+                    <li>Make sure no <b>Focus</b> mode (like Do Not Disturb) is on in Control Centre.</li>
+                </ol>
+            </div>
+
+            <div class="os other">
+                <h3>On your computer</h3>
+                <ol>
+                    <li>Open your system's notification settings and make sure Google Chrome is allowed to show notifications.</li>
+                    <li>Turn off any Do Not Disturb or Focus mode.</li>
+                </ol>
+            </div>
+
+            <h3>In Chrome</h3>
+            <ol>
+                <li>If you ever clicked "Turn off notifications" on a Posture Checker reminder, Chrome blocks them and the Posture Checker popup shows a red warning. Removing and re-adding the extension turns them back on.</li>
+            </ol>
+
+            <p class="retry">Changed something? <button id="retrybutton" class="link">Send another test</button></p>
+        </section>
+
+        <footer class="support">
+            Enjoying Posture Checker? <a href="https://buymeacoffee.com/ethanwey" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+        </footer>
+    </main>
+  </body>
+</html>

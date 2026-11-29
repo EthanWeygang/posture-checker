@@ -48,11 +48,6 @@ font-weight: 900;
 font-size: 15px;
 }
 
-.brand img {
-width: 22px;
-height: 22px;
-}
-
 .iconbutton {
 width: 34px;
 height: 34px;
@@ -76,17 +71,80 @@ width: 16px;
 height: 16px;
 }
 
-.iconbutton .soundoff,
-.iconbutton.muted .soundon {
+.top {
+position: relative;
+}
+
+.menu {
+position: absolute;
+top: 42px;
+right: 0;
+z-index: 10;
+width: 230px;
+padding: 6px;
+background: white;
+border: 2px solid var(--line);
+border-radius: 12px;
+box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+text-align: left;
+}
+
+.menu[hidden] {
 display: none;
 }
 
-.iconbutton.muted .soundoff {
-display: block;
+.menurow {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 9px 10px;
+border-radius: 8px;
+font-size: 13.5px;
+font-weight: 500;
+color: var(--ink);
+text-decoration: none;
 }
 
-.iconbutton.muted {
+a.menurow:hover {
+background: var(--teal-tint);
+}
+
+.menurow .arrow {
 color: var(--muted);
+font-size: 18px;
+line-height: 1;
+}
+
+.switch {
+width: 40px;
+height: 22px;
+padding: 0;
+border: none;
+border-radius: 999px;
+background: var(--line);
+position: relative;
+transition: 0.2s;
+}
+
+.switch::after {
+content: "";
+position: absolute;
+top: 3px;
+left: 3px;
+width: 16px;
+height: 16px;
+border-radius: 50%;
+background: white;
+box-shadow: 0 1px 3px rgba(0,0,0,0.25);
+transition: 0.2s;
+}
+
+.switch.on {
+background: var(--teal);
+}
+
+.switch.on::after {
+left: 21px;
 }
 
 .warning {
