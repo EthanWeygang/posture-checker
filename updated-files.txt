@@ -1,0 +1,713 @@
+===== background.js =====
+
+importScripts("track.js");
+
+const quips = ["Check your posture!", "Are you sitting straight?", "You require back-up!", "Posture check!", "Sit up! Thank me later :)"];
+
+chrome.runtime.setUninstallURL("https://tally.so/r/VL0qRg");
+
+chrome.storage.sync.get(["soundsOn"], function(result) {
+    if (result.soundsOn === undefined) {
+        chrome.storage.sync.set({ "soundsOn": true });
+        console.log("SOUNDS SET TO DEFAULT");
+    }
+});
+
+chrome.runtime.getPlatformInfo(function(result){
+    chrome.storage.sync.set({"os" : result.os})
+    console.log("USER IS ON " + result.os)
+})
+
+// Handle installation and updates
+chrome.runtime.onInstalled.addListener((details) => {
+    if (details.reason === "install") {
+        console.log("Extension installed for the first time");
+        chrome.tabs.create({url: "welcome.html"}); // Walk new users through testing notifications
+    } else if (details.reason === "update") {
+        // Try to restore alarm state after update
+        restoreAlarm();
+        console.log("Extension updated from " + details.previousVersion + " to " + chrome.runtime.getManifest().version);
+    }
+});
+
+
+
+chrome.runtime.onMessage.addListener(function(request){ // Makes listener which executes code every time button is pressed
+
+    if (request.time){ //If message is to set an alarm
+
+        const interval = Math.max(1, parseInt(request.time) || 1);
+        chrome.alarms.create("Posture Alarm", { //Create alarm
+            delayInMinutes: interval,
+            periodInMinutes: interval
+        }, function() {
+            if (chrome.runtime.lastError) return;
+            // Count explicit starts from the popup, once the alarm is created.
+            void track("timer_started", "popup");
+        });
+        chrome.storage.local.set({"started": true, "interval": interval});
+        console.log("ALARM CREATED FOR " + request.time + " MINUTE(S)");
+    }
+    else if (request.clear){ //If message is to clear alarm
+        
+        chrome.storage.local.set({"started": false});
+        chrome.alarms.clear("Posture Alarm", (wasCleared) => { //Clear alarm and recieve result
+            if (wasCleared){
+                console.log("ALARM CLEARED");
+            }
+            else { 
+                console.log("ATTEMPTED CLEAR BUT NO ALARMS FOUND")
+            }
+        });
+
+    }
+    else if (request.test){ //If message is to send a test reminder from the welcome page
+        showReminder();
+    };
+});
+
+chrome.alarms.onAlarm.addListener(showReminder); //Add listener which executes when alarm finishes
+
+function showReminder() {
+    chrome.storage.sync.get("soundsOn", function(result) {
+            const randomQuip = quips[Math.floor(Math.random() * quips.length)];
+            var notif = {
+                type: "basic",
+                title: "Posture Checker",
+                iconUrl: "content/48x48_trans.png",
+                message: randomQuip,
+                silent: !result.soundsOn,
+                requireInteraction: true
+            };
+            // Clear old reminders so ignored ones don't pile up, but give each new one its own id:
+            // reusing an id makes Windows treat it as an update to the old toast, which plays
+            // the sound without showing a banner
+            chrome.notifications.getAll(function(existing) {
+                Object.keys(existing).forEach(function(id) {
+                    chrome.notifications.clear(id);
+                });
+                chrome.notifications.create("posture_" + Date.now(), notif, function() {
+                    if (chrome.runtime.lastError) {
+                        console.error("NOTIFICATION FAILED: " + chrome.runtime.lastError.message);
+                    } else {
+                        console.log("NOTIFICATION SENT");
+                    }
+                });
+            });
+    })
+}
+
+// Restore the timer state when Chrome starts up
+chrome.runtime.onStartup.addListener(restoreAlarm);
+
+// Recreates the alarm if the timer was running on this device. Timer state lives in
+// storage.local because alarms are per-device and storage.sync would leak it to other devices.
+function restoreAlarm() {
+    chrome.storage.local.get(["started", "interval"], function(result) {
+        if (result.started !== true || !result.interval) {
+            chrome.storage.local.set({"started": false});
+            return;
+        }
+        chrome.alarms.get("Posture Alarm", function(alarm) {
+            if (alarm) return; // Alarm survived, nothing to do
+            chrome.alarms.create("Posture Alarm", {
+                delayInMinutes: result.interval,
+                periodInMinutes: result.interval
+            });
+            console.log("RESTORED ALARM FOR " + result.interval + " MINUTE(S)");
+        });
+    });
+}
+
+
+===== track.js =====
+
+// Public client configuration: never put a service-role or secret key here.
+const POSTURE_SUPABASE_URL = "https://pjcuqhrsboqrqlgpmeyt.supabase.co";
+const POSTURE_SUPABASE_KEY = "sb_publishable_o7qLqH2w7W0i-8TYNXVtJQ_-_782GjG";
+
+async function track(eventName, source) {
+    try {
+        const allowed = {
+            welcome: ["test_clicked", "test_worked", "test_failed", "coffee_clicked"],
+            popup: ["coffee_clicked", "review_clicked", "timer_started"]
+        };
+        if (!Object.prototype.hasOwnProperty.call(allowed, source) || !allowed[source].includes(eventName)) return;
+
+        await fetch(POSTURE_SUPABASE_URL + "/rest/v1/events", {
+            method: "POST",
+            headers: {
+                "apikey": POSTURE_SUPABASE_KEY,
+                "Authorization": "Bearer " + POSTURE_SUPABASE_KEY,
+                "Content-Type": "application/json",
+                "Prefer": "return=minimal"
+            },
+            body: JSON.stringify({
+                event: eventName,
+                source: source,
+                version: chrome.runtime.getManifest().version
+            }),
+            keepalive: true,
+            credentials: "omit",
+            referrerPolicy: "no-referrer"
+        });
+    } catch (_) {
+        // Analytics must never interrupt reminders or navigation.
+    }
+}
+
+
+===== manifest.json =====
+
+{
+    "manifest_version": 3,
+    "name": "Posture Checker",
+    "version": "1.2.1",
+    "description": "A posture reminder extension that helps you maintain good posture with periodic notifications",
+    "icons": {
+        "16": "content/16x16_trans.png",
+        "48": "content/48x48_trans.png",
+        "128": "content/128x128_trans.png"
+    },
+    "action": {
+        "default_icon": "content/16x16_trans.png",
+        "default_popup": "popup.html"
+    },
+    "background": {
+        "service_worker": "background.js"
+    },
+    "permissions": [
+        "storage",
+        "notifications",
+        "alarms"
+    ],
+    "content_security_policy": {
+        "extension_pages": "script-src 'self'; object-src 'self'; connect-src https://fonts.googleapis.com https://fonts.gstatic.com https://pjcuqhrsboqrqlgpmeyt.supabase.co; font-src https://fonts.googleapis.com https://fonts.gstatic.com;"
+    }
+}
+    
+
+
+===== popup.html =====
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <script src="thirdParty/jquery-3.7.1.min.js"></script>
+    <script src="track.js"></script>
+    <script src="popup.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <div class="top">
+        <div class="brand">Posture Checker</div>
+        <button id="settingsbutton" class="iconbutton" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+
+        <div id="settingsmenu" class="menu" hidden>
+            <div class="menurow" id="soundrow">
+                <span>Play sound</span>
+                <button id="sounds" class="switch on" title="Mute"></button>
+            </div>
+            <a class="menurow" href="welcome.html" target="_blank">
+                <span>Help with notifications</span>
+                <span class="arrow">›</span>
+            </a>
+            <a id="reviewlink" class="menurow" target="_blank" rel="noopener">
+                <span>⭐ Leave a review</span>
+                <span class="arrow">›</span>
+            </a>
+            <a id="coffeelink" class="menurow" href="https://buymeacoffee.com/ethanwey" target="_blank" rel="noopener">
+                <span>☕ Buy me a coffee</span>
+                <span class="arrow">›</span>
+            </a>
+        </div>
+    </div>
+
+    <div id="blockedwarning" class="warning" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+        <div><b>Reminders can't show</b>Notifications are turned off for Posture Checker. Check Chrome's notification settings and your system's Focus / Do Not Disturb.</div>
+    </div>
+
+    <div class="ring">
+        <svg viewBox="0 0 100 100">
+            <circle class="track" cx="50" cy="50" r="46"/>
+            <circle id="progress" class="progress" cx="50" cy="50" r="46"/>
+        </svg>
+        <div class="circle">
+            <p class="sliderval" id="sliderval">20</p>
+            <p class="unit" id="unit">minutes</p>
+        </div>
+    </div>
+
+    <p class="hint" id="hint">Remind me every…</p>
+
+    <div class="chips">
+        <button class="chip" data-minutes="15">15</button>
+        <button class="chip" data-minutes="20">20</button>
+        <button class="chip" data-minutes="30">30</button>
+        <button class="chip" data-minutes="45">45</button>
+    </div>
+
+    <input type="range" min="1" max="60" value="20" id="slider">
+
+    <button id="startbutton" class="primary">Start</button>
+  </body>
+</html>
+
+
+===== popup.js =====
+
+const RING_LENGTH = 289; // Circumference of the progress ring (2 * PI * 46)
+
+$(document).ready(function() {
+    $("#reviewlink").attr("href", "https://chromewebstore.google.com/detail/" + chrome.runtime.id + "/reviews");
+    $(document).on("click", "#reviewlink", function(){
+        void track("review_clicked", "popup");
+    });
+    $(document).on("click", "#coffeelink", function(){
+        void track("coffee_clicked", "popup");
+    });
+
+    let running = false;
+    let ticker = null;
+
+    // Warn if the user has turned off this extension's notifications
+    chrome.notifications.getPermissionLevel(function(level) {
+        if (level === "denied") {
+            $("#blockedwarning").removeAttr("hidden");
+        }
+    });
+
+    chrome.storage.sync.get(["os", "sliderval", "soundsOn"], function(result) {
+        if (result.sliderval) {
+            $("#slider").val(result.sliderval);
+        }
+        showInterval();
+
+        if (result.os === "mac"){
+            $("#soundrow").remove() // Sound can't be controlled on macOS
+        }
+        else if (result.soundsOn === false) {
+            setMutedLook(true);
+        }
+    });
+
+    chrome.storage.local.get("started", function(result) {
+        setRunning(result.started === true); // Checks in storage if the timer was active when last closed
+    });
+
+    // Switches the popup between its idle and running looks
+    function setRunning(isRunning) {
+        running = isRunning;
+        $("#startbutton").text(running ? "Stop" : "Start").toggleClass("stop", running);
+        $("#slider").prop("disabled", running);
+        $(".chip").prop("disabled", running);
+
+        clearInterval(ticker);
+        if (running) {
+            updateCountdown();
+            ticker = setInterval(updateCountdown, 1000);
+        } else {
+            showInterval();
+        }
+    }
+
+    // Idle look: the circle shows the chosen interval and the ring is empty
+    function showInterval() {
+        const minutes = $("#slider").val();
+        $("#sliderval").text(minutes);
+        $("#unit").text(minutes === "1" ? "minute" : "minutes");
+        $("#hint").text("Remind me every…");
+        $("#progress").css("stroke-dashoffset", RING_LENGTH);
+        $(".chip").each(function() {
+            $(this).toggleClass("on", $(this).data("minutes").toString() === minutes);
+        });
+    }
+
+    // Running look: the circle counts down and the ring drains until the next reminder
+    function updateCountdown() {
+        chrome.alarms.get("Posture Alarm", function(alarm) {
+            if (!running) return;
+            if (!alarm) { // Background hasn't created it yet
+                $("#hint").text("Starting…");
+                return;
+            }
+            const period = alarm.periodInMinutes;
+            const msLeft = Math.max(0, alarm.scheduledTime - Date.now());
+            const minutesLeft = Math.ceil(msLeft / 60000);
+            const fraction = Math.min(1, msLeft / (period * 60000));
+            const next = new Date(alarm.scheduledTime).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"});
+
+            $("#sliderval").text(minutesLeft);
+            $("#unit").text("min left");
+            $("#hint").text("Every " + period + (period === 1 ? " minute" : " minutes") + " · next at " + next);
+            $("#progress").css("stroke-dashoffset", RING_LENGTH * (1 - fraction));
+        });
+    }
+
+    function setMutedLook(muted) {
+        $("#sounds").toggleClass("on", !muted).attr("title", muted ? "Unmute" : "Mute");
+    }
+
+    // Opens and closes the settings menu; clicking anywhere else closes it
+    $(document).on("click", "#settingsbutton", function(event){
+        event.stopPropagation();
+        $("#settingsmenu").prop("hidden", !$("#settingsmenu").prop("hidden"));
+    });
+    $(document).on("click", function(event){
+        if (!$(event.target).closest("#settingsmenu").length) {
+            $("#settingsmenu").prop("hidden", true);
+        }
+    });
+
+    // Toggles timer
+    $(document).on("click", "#startbutton", function(){
+        // Background owns the started flag (storage.local); anything other than true means off
+        chrome.storage.local.get("started", function(result){
+            if (result.started !== true){
+                chrome.runtime.sendMessage({time: $("#slider").val()});
+                chrome.storage.sync.set({"sliderval": $("#slider").val()});
+                setRunning(true);
+            }
+            else{
+                chrome.runtime.sendMessage({clear: true});
+                setRunning(false);
+            }
+        });
+    });
+
+    // Toggles sounds
+    $(document).on("click", "#sounds", function(){
+        chrome.storage.sync.get("soundsOn", function(result) {
+            const nowOn = result.soundsOn === false;
+            setMutedLook(!nowOn);
+            chrome.storage.sync.set({"soundsOn": nowOn});
+        });
+    });
+
+    // Preset chips set the slider
+    $(document).on("click", ".chip", function(){
+        $("#slider").val($(this).data("minutes"));
+        showInterval();
+        chrome.storage.sync.set({ "sliderval": $("#slider").val() });
+    });
+
+    // Updates slider value display; only save on release to stay under sync write quotas
+    $("#slider").on("input", showInterval);
+    $("#slider").on("change", function(){
+        chrome.storage.sync.set({ "sliderval": $("#slider").val() });
+    });
+});
+
+
+===== welcome.html =====
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Welcome to Posture Checker</title>
+    <script src="track.js"></script>
+    <script src="welcome.js"></script>
+    <link rel="stylesheet" href="welcome.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+  </head>
+  <body>
+    <main class="card">
+        <img class="logo" src="content/128x128_trans.png" alt="">
+        <h1>Welcome to Posture Checker</h1>
+        <p class="lead">Before you start, let's make sure your reminders actually show up on screen.</p>
+
+        <section class="step">
+            <span class="num">1</span>
+            <div>
+                <h2>Send a test reminder</h2>
+                <p>Click the button and watch the corner of your screen.</p>
+                <button id="testbutton" class="primary">Send test reminder</button>
+            </div>
+        </section>
+
+        <section class="step" id="askstep" hidden>
+            <span class="num">2</span>
+            <div>
+                <h2>Did a reminder pop up?</h2>
+                <div class="choices">
+                    <button id="yesbutton" class="choice">Yes, I saw it</button>
+                    <button id="nobutton" class="choice">No, or I only heard a beep</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="success" class="result good" hidden>
+            <h2>You're all set!</h2>
+            <p>Click the Posture Checker icon in your toolbar, pick how often you want reminding, and press <b>Start</b>. You can close this tab.</p>
+        </section>
+
+        <section id="fix" class="result" hidden>
+            <h2>Let's fix that</h2>
+
+            <div class="os win">
+                <h3>On Windows</h3>
+                <ol>
+                    <li>Open <b>Settings → System → Notifications</b>.</li>
+                    <li>Make sure <b>Notifications</b> is on at the top, and <b>Do not disturb</b> is off.</li>
+                    <li>Scroll down and click <b>Google Chrome</b>.
+                        <figure class="shot">
+                            <div class="frame">
+                                <img src="content/win-notifications.png" alt="Windows notification settings with Notifications, Do not disturb and Google Chrome circled">
+                                <span class="mark" style="left:76.1%;top:16.4%;width:9.2%;height:7.1%"></span>
+                                <span class="mark" style="left:78%;top:26.5%;width:7.7%;height:6.8%"></span>
+                                <span class="mark" style="left:16.2%;top:88.8%;width:69.1%;height:7.7%"></span>
+                            </div>
+                        </figure>
+                    </li>
+                    <li>Turn notifications <b>On</b>, and tick <b>Show notification banners</b>. If banners are off, you'll hear a beep but nothing pops up.
+                        <figure class="shot crop">
+                            <div class="frame">
+                                <img src="content/win-chrome-banners.png" alt="Google Chrome notification settings with the On switch and Show notification banners circled">
+                                <span class="mark" style="left:15.8%;top:13.9%;width:10.4%;height:5%"></span>
+                                <span class="mark" style="left:15.6%;top:35.3%;width:22.2%;height:4%"></span>
+                            </div>
+                        </figure>
+                    </li>
+                    <li>Check <b>Focus</b> isn't running. Windows also hides pop-ups while you're playing a game or using an app full screen.</li>
+                </ol>
+            </div>
+
+            <div class="os mac">
+                <h3>On macOS</h3>
+                <ol>
+                    <li>Open <b>System Settings → Notifications</b>.</li>
+                    <li>Click <b>Google Chrome</b> (or <b>Google Chrome Helper (Alerts)</b> if you see it). Turn on <b>Allow notifications</b>, and set the style to <b>Banners</b> or <b>Alerts</b>, not <b>None</b>.</li>
+                    <li>Make sure no <b>Focus</b> mode (like Do Not Disturb) is on in Control Centre.</li>
+                </ol>
+            </div>
+
+            <div class="os other">
+                <h3>On your computer</h3>
+                <ol>
+                    <li>Open your system's notification settings and make sure Google Chrome is allowed to show notifications.</li>
+                    <li>Turn off any Do Not Disturb or Focus mode.</li>
+                </ol>
+            </div>
+
+            <h3>In Chrome</h3>
+            <ol>
+                <li>If you ever clicked "Turn off notifications" on a Posture Checker reminder, Chrome blocks them and the Posture Checker popup shows a red warning. Removing and re-adding the extension turns them back on.</li>
+            </ol>
+
+            <p class="retry">Changed something? <button id="retrybutton" class="link">Send another test</button></p>
+        </section>
+
+        <footer class="support">
+            Enjoying Posture Checker? <a id="coffeelink" href="https://buymeacoffee.com/ethanwey" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+        </footer>
+    </main>
+  </body>
+</html>
+
+
+===== welcome.js =====
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    // Only show the fix steps for this user's OS
+    chrome.runtime.getPlatformInfo(function(info) {
+        const os = info.os === "win" || info.os === "mac" ? info.os : "other";
+        document.body.classList.add("os-" + os);
+    });
+
+    function sendTest() {
+        void track("test_clicked", "welcome");
+        chrome.runtime.sendMessage({test: true});
+        document.getElementById("askstep").hidden = false;
+        document.getElementById("success").hidden = true;
+        document.getElementById("testbutton").textContent = "Send it again";
+    }
+
+    document.getElementById("testbutton").addEventListener("click", sendTest);
+    document.getElementById("retrybutton").addEventListener("click", sendTest);
+
+    document.getElementById("yesbutton").addEventListener("click", function() {
+        void track("test_worked", "welcome");
+        document.getElementById("success").hidden = false;
+        document.getElementById("fix").hidden = true;
+    });
+
+    document.getElementById("nobutton").addEventListener("click", function() {
+        void track("test_failed", "welcome");
+        document.getElementById("fix").hidden = false;
+        document.getElementById("success").hidden = true;
+    });
+    document.getElementById("coffeelink").addEventListener("click", function() {
+        void track("coffee_clicked", "welcome");
+    });
+});
+
+
+===== events-schema.sql =====
+
+create table public.events (
+ id bigint generated always as identity primary key,
+ event text not null check (event in ('test_clicked', 'test_worked', 'test_failed', 'coffee_clicked', 'review_clicked', 'timer_started')),
+ source text not null check (source in ('welcome', 'popup')),
+ version text not null check (char_length(version) between 1 and 64),
+ created_at timestamptz not null default now()
+);
+alter table public.events enable row level security;
+revoke all on table public.events from public, anon, authenticated;
+revoke all on sequence public.events_id_seq from public, anon, authenticated;
+grant usage on schema public to anon;
+grant insert (event, source, version) on public.events to anon;
+grant usage on sequence public.events_id_seq to anon;
+create policy "Anonymous event inserts only" on public.events
+ for insert to anon with check (
+ (source = 'welcome' and event in ('test_clicked', 'test_worked', 'test_failed', 'coffee_clicked'))
+ or (source = 'popup' and event in ('coffee_clicked', 'review_clicked', 'timer_started'))
+ );
+
+
+===== event-totals.sql =====
+
+-- Run as the project owner in the Supabase SQL Editor.
+-- Exclude the single labelled event used to verify setup.
+with names(event) as (
+    values ('test_clicked'), ('test_worked'), ('test_failed'),
+           ('coffee_clicked'), ('review_clicked'), ('timer_started')
+)
+select names.event, count(events.id) as total
+from names
+left join public.events on events.event = names.event
+    and events.version <> 'setup-verification'
+group by names.event
+order by names.event;
+
+select
+    count(*) filter (where event = 'test_worked') as test_worked,
+    count(*) filter (where event = 'test_failed') as test_failed,
+    round(100.0 * count(*) filter (where event = 'test_worked') /
+        nullif(count(*) filter (where event in ('test_worked', 'test_failed')), 0), 1)
+        as reported_success_percent
+from public.events
+where version <> 'setup-verification';
+
+select event, source, version, count(*) as total
+from public.events
+where version <> 'setup-verification'
+group by event, source, version
+order by event, source, version;
+
+-- Timer starts per calendar day in Europe/London, including zero-count days.
+-- Change the date range here as needed. Uses server receipt timestamps.
+with days as (
+    select generate_series(0, 29) as days_ago
+), daily_counts as (
+    select (created_at at time zone 'Europe/London')::date as day,
+           count(*) as timers_started
+    from public.events
+    where event = 'timer_started' and version <> 'setup-verification'
+      and created_at >= (((now() at time zone 'Europe/London')::date - 29)
+          at time zone 'Europe/London')
+    group by 1
+)
+select (now() at time zone 'Europe/London')::date - days.days_ago as day,
+       coalesce(daily_counts.timers_started, 0) as timers_started
+from days
+left join daily_counts on daily_counts.day =
+    (now() at time zone 'Europe/London')::date - days.days_ago
+order by day desc;
+
+
+===== docs/index.html =====
+
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacy policy for the Posture Checker Chrome extension.">
+  <title>Privacy Policy · Posture Checker</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; line-height: 1.7; color: #18352b; background: #f4f8f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 3rem 1.25rem; }
+    main { max-width: 760px; margin: auto; padding: clamp(1.5rem, 5vw, 3.5rem); background: #fff; border: 1px solid #dbe6df; border-radius: 20px; }
+    .brand { margin: 0 0 2rem; font-weight: 700; color: #35704f; }
+    h1 { font-size: clamp(2rem, 6vw, 2.8rem); line-height: 1.15; margin: 0 0 .75rem; letter-spacing: -.04em; }
+    h2 { margin: 2rem 0 .5rem; font-size: 1.25rem; line-height: 1.4; }
+    p, ul { margin: .75rem 0; }
+    li { margin: .4rem 0; }
+    a { color: #17633d; text-underline-offset: .2em; overflow-wrap: anywhere; }
+    a:focus-visible { outline: 3px solid #35704f; outline-offset: 4px; }
+    .date, footer { color: #52655a; font-size: .95rem; }
+    .summary { padding: 1rem 1.25rem; background: #edf5ef; border-left: 3px solid #35704f; border-radius: 0 8px 8px 0; margin: 1.75rem 0; }
+    code { font-size: .95em; overflow-wrap: anywhere; }
+    footer { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid #dbe6df; }
+    @media (prefers-color-scheme: dark) {
+      :root { color: #e0ece4; background: #101a15; }
+      main { background: #18241d; border-color: #33463a; }
+      .brand, a { color: #9ddab0; }
+      .date, footer { color: #b1c4b6; }
+      .summary { background: #233b2c; border-color: #9ddab0; }
+      footer { border-color: #33463a; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <p class="brand">Posture Checker</p>
+  <h1>Privacy policy</h1>
+  <p class="date">Last updated: 29 November 2026</p>
+  <p>This policy explains how Posture Checker, the Chrome extension maintained by EthanWeygang, handles information. It covers the extension, its anonymous interaction analytics, and this policy website.</p>
+  <div class="summary">Posture Checker provides posture reminder notifications. It does not require an account or collect your browsing history. Versions with analytics send a small event record to Supabase when you use the specific controls described below, including starting a reminder timer.</div>
+
+  <h2>Settings stored by Chrome</h2>
+  <p>The extension stores reminder preferences, including the chosen interval, sound preference, and operating-system category, using Chrome storage. Preferences in Chrome Sync may be synced through your Google account when Chrome Sync is enabled. Timer state and its interval are stored locally on your device. These settings are used to operate reminders and are not included in the analytics sent to Supabase.</p>
+
+  <h2>Anonymous interaction analytics</h2>
+  <p>When you interact with the following controls, versions with analytics send an event to our Supabase project:</p>
+  <ul>
+    <li><code>test_clicked</code>: sending or retrying a test reminder on the welcome/help page.</li>
+    <li><code>test_worked</code>: choosing “Yes, I saw it”.</li>
+    <li><code>test_failed</code>: choosing “No, or I only heard a beep”.</li>
+    <li><code>coffee_clicked</code>: clicking a Buy Me a Coffee link on the welcome/help page or popup.</li>
+    <li><code>review_clicked</code>: clicking “Leave a review” in the popup.</li>
+    <li><code>timer_started</code>: successfully creating a reminder timer after pressing Start in the popup. Automatic timer restoration and recurring reminder notifications do not produce this event.</li>
+  </ul>
+  <p>Each record contains the event name, the originating extension page (<code>welcome</code> or <code>popup</code>), the extension version, a database-generated record number, and a server-generated timestamp. We use these records to count interactions and understand notification setup reliability and feature usage.</p>
+  <p>The event payload does not contain a name, email address, user or installation identifier, browsing history, visited-page URLs, page content, or health measurements. The extension does not measure your posture. It does not attach cookies to analytics requests or use analytics cookies, advertising identifiers, or fingerprinting. These counts are interactions, not unique-user counts.</p>
+
+  <h2>Service providers and network information</h2>
+  <p>Analytics records are stored with <a href="https://supabase.com/privacy">Supabase</a>. Requests use HTTPS. Supabase necessarily receives the connecting IP address and standard request metadata and may retain them in its normal infrastructure and security logs. We do not add IP addresses to the events table or implement additional IP logging.</p>
+  <p>The popup and welcome/help page request fonts from Google Fonts. Google receives network information such as your IP address and request headers when those requests occur. See <a href="https://developers.google.com/fonts/faq/privacy">Google Fonts privacy information</a> and <a href="https://policies.google.com/privacy">Google’s Privacy Policy</a>.</p>
+  <p>This policy website is hosted on GitHub Pages. GitHub may process IP addresses and other technical information when you visit it, under the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub Privacy Statement</a>. This policy page contains no analytics scripts, external fonts, or embedded third-party content.</p>
+
+  <h2>Sharing and use</h2>
+  <p>We do not sell analytics records or use them for advertising, credit decisions, or profiling individual users. The developer accesses the records to operate and improve Posture Checker. Supabase processes them to provide database hosting. Information may also be disclosed when required by applicable law.</p>
+
+  <h2>Retention and your choices</h2>
+  <p>Analytics records currently have no automatic deletion schedule and remain in the database until the developer deletes them. Infrastructure logs and backups follow the relevant providers’ retention practices. Chrome controls retention and syncing of extension settings.</p>
+  <p>The extension currently has no analytics opt-out switch. Events are sent only for the listed interactions; disabling or uninstalling the extension stops future extension analytics requests. Uninstalling does not erase events already stored in Supabase. Because the event records contain no user or installation identifier, we cannot reliably identify which records belong to a particular person. You may contact the maintainer with privacy questions or requests; please do not send sensitive information through public GitHub issues.</p>
+
+  <h2>Links and optional feedback</h2>
+  <p>Buy Me a Coffee and Chrome Web Store review links open those services, whose own privacy policies apply. The extension records the link click, not whether you make a donation, submit a review, or what you write. Posture Checker also opens an optional <a href="https://tally.so/r/VL0qRg">Tally feedback form</a> after uninstalling. Anything you choose to submit is handled through Tally and may be received by the maintainer; see <a href="https://tally.so/help/privacy-policy">Tally’s Privacy Policy</a>. Do not include sensitive personal information in optional feedback.</p>
+
+  <h2>Changes to this policy</h2>
+  <p>We update this page when our data practices change and revise the date above. Where required, material changes will also be disclosed in the extension.</p>
+
+  <h2>Contact</h2>
+  <p>Contact the maintainer through the <a href="https://github.com/EthanWeygang/posture-checker/issues">Posture Checker GitHub issue tracker</a>. Issues are public, so please use them for general privacy questions and to request a private contact method rather than posting personal information.</p>
+  <footer><a href="https://github.com/EthanWeygang/posture-checker">Posture Checker on GitHub</a></footer>
+</main>
+</body>
+</html>
+

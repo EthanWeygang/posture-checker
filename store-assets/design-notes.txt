@@ -1,0 +1,22 @@
+Created with the built-in image-generation tool using the supplied extension screenshots.
+Final exports: 1280 x 800 pixels, opaque RGB PNG. ZIP includes the three PNGs only.
+
+Prompt set:
+Shared direction: Chrome Web Store promotional images in turquoise, navy and pale aqua;
+bold sans-serif headings, generous whitespace, rounded screenshot panels and soft shadows.
+Use supplied screenshots as compositing references and preserve visible UI wording.
+
+01: Your posture. Your pace. Your reminder.
+Choose an interval and let Posture Checker remind you to sit straight.
+Large popup screenshot on the right, pale aqua background.
+
+02: A little nudge. A better habit.
+Gentle desktop reminders to check your posture while you work.
+Windows notifications label, cherry blossom desktop with notification, turquoise background.
+
+03: Stay focused. Remember your posture.
+Simple reminders, right on your desktop.
+macOS notifications label, desktop crop emphasizing notification, navy background.
+
+AI compositing can reproduce minor UI and icon details differently from the original pixels.
+Original user screenshots and generated source images were left unchanged.

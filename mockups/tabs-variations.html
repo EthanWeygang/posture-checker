@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Posture Checker Tab Variations</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #23393a;
+  --muted: #6f8586;
+  --line: #e7e7e7;
+  --page: #f4f7f7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px 64px; background: var(--page); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+button { font-family: inherit; cursor: pointer; }
+.wrap { max-width: 1000px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; }
+.wrap > p { margin: 0 0 32px; color: var(--muted); }
+section { margin-bottom: 44px; }
+h2 { margin: 0 0 4px; font-size: 19px; font-weight: 900; }
+section > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.row { display: flex; gap: 24px; flex-wrap: wrap; }
+
+/* Each popup gets its colours from these variables, set per tab by the script */
+.popup {
+  --c: #6ecacd; --c-dark: #64b8ba; --c-deep: #3f9497; --c-tint: #e9f7f7; --strip: #dff1f1; --bg: #fff;
+  width: 300px; background: var(--bg); border-radius: 10px; overflow: hidden; text-align: center;
+  box-shadow: 0 8px 24px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08);
+  transition: background .25s;
+}
+.popup * { transition: background-color .25s, border-color .25s, color .25s, stroke .25s; }
+
+.strip { display: flex; align-items: flex-end; gap: 2px; background: var(--strip); padding: 8px 8px 0; }
+.tab { position: relative; flex: 1; border: none; background: none; height: 34px; border-radius: 10px 10px 0 0; font-size: 14px; font-weight: 700; color: var(--c-deep); display: flex; align-items: center; justify-content: center; gap: 6px; }
+.tab:hover:not(.on) { background: rgba(255,255,255,.5); }
+.tab.on { background: var(--bg); color: var(--ink); }
+.tab.on::before, .tab.on::after { content: ""; position: absolute; bottom: 0; width: 10px; height: 10px; }
+.tab.on::before { left: -10px; background: radial-gradient(circle at 0 0, transparent 9.5px, var(--bg) 10px); }
+.tab.on::after { right: -10px; background: radial-gradient(circle at 100% 0, transparent 9.5px, var(--bg) 10px); }
+.tab .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dot, var(--c-deep)); }
+.gear { flex: none; width: 30px; height: 30px; margin: 0 0 3px 4px; border: none; background: none; color: var(--c-deep); display: grid; place-items: center; border-radius: 50%; }
+.gear svg { width: 17px; height: 17px; }
+
+.body { padding: 18px 20px 20px; }
+.ring { position: relative; width: 164px; height: 164px; margin: 0 auto 4px; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 6; }
+.ring .track { stroke: var(--c-tint); }
+.ring .prog { stroke: var(--c-deep); stroke-linecap: round; stroke-dasharray: 289; transition: stroke-dashoffset .4s, stroke .25s; }
+.disc { position: absolute; inset: 13px; border-radius: 50%; background: var(--c); box-shadow: 0 8px 16px rgba(0,0,0,.2); display: grid; place-content: center; color: #fff; }
+.disc .word { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; margin-bottom: 2px; }
+.disc .num { font-size: 48px; font-weight: 900; line-height: 1; }
+.disc .unit { font-size: 12.5px; font-weight: 500; opacity: .92; }
+.hint { font-size: 13px; color: var(--muted); margin: 8px 0 12px; }
+.chips { display: flex; gap: 6px; justify-content: center; margin: 0 0 12px; }
+.chip { border: 2px solid var(--line); background: #fff; color: var(--c-deep); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 700; }
+.chip.on { background: var(--c); border-color: var(--c); color: #fff; }
+.chip:disabled { opacity: .45; cursor: default; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin: 0 0 12px; }
+input[type=range]::-webkit-slider-runnable-track { height: 10px; border-radius: 10px; background: var(--c); border: 2px solid var(--c-dark); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 28px; margin-top: -11px; border-radius: 20px; background: #fff; border: 2px solid var(--line); box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+input[type=range]::-moz-range-track { height: 10px; border-radius: 10px; background: var(--c); border: 2px solid var(--c-dark); }
+input[type=range]::-moz-range-thumb { width: 18px; height: 28px; border-radius: 20px; background: #fff; border: 2px solid var(--line); }
+input[type=range]:disabled { opacity: .45; }
+.primary { width: 100%; height: 46px; border-radius: 14px; border: 2px solid var(--c); background: var(--c); color: #fff; font-size: 17px; font-weight: 900; box-shadow: 0 4px 8px rgba(0,0,0,.15); }
+.primary.stop { background: #fff; color: var(--c-deep); border-color: var(--line); }
+
+/* Idea 3: ring styles */
+.ring.dashed .track { stroke-dasharray: 6 5; stroke: var(--c); opacity: .35; }
+.ring.dotted .track { stroke-dasharray: 0.1 6.5; stroke-linecap: round; stroke-width: 5; stroke: var(--c); opacity: .5; }
+
+/* Idea 5: page slides in and the number counts up when switching tabs */
+@keyframes slidein { from { opacity: 0; transform: translateX(var(--from, 16px)); } to { opacity: 1; transform: none; } }
+.animate .body { animation: slidein .28s ease-out; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Making each tab feel different</h1>
+  <p>Every popup works: click the tabs to compare. Each row starts on a different tab so you can see all three side by side.</p>
+  <div id="sections"></div>
+</div>
+
+<script>
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>';
+
+const TIMERS = {
+  posture: { name: "Posture", chips: [15, 20, 30, 45], max: 60, word: "Sit tall" },
+  walk: { name: "Walk", chips: [30, 45, 60, 90], max: 120, word: "Stretch legs" },
+  eyes: { name: "Eyes", chips: [15, 20, 30], max: 60, word: "Look away" }
+};
+const ORDER = ["posture", "walk", "eyes"];
+
+const TEAL = { c: "#6ecacd", "c-dark": "#64b8ba", "c-deep": "#3f9497", "c-tint": "#e9f7f7", strip: "#dff1f1", bg: "#fff" };
+const BLUE = { c: "#7ab8e8", "c-dark": "#6aa6d6", "c-deep": "#3d7fb3", "c-tint": "#eaf3fb", strip: "#dde9f6", bg: "#fff" };
+const GREEN = { c: "#8fd3a8", "c-dark": "#7dc195", "c-deep": "#3f9a63", "c-tint": "#ebf7ef", strip: "#dcf0e3", bg: "#fff" };
+
+const VARIANTS = [
+  { title: "Original (no change)", desc: "Design D as it is, for comparison.",
+    theme: { posture: TEAL, walk: TEAL, eyes: TEAL } },
+  { title: "1. A colour per tab", desc: "Teal for Posture, soft blue for Walk, sage green for Eyes. The running dots take their tab's colour too.",
+    theme: { posture: TEAL, walk: BLUE, eyes: GREEN }, dots: true },
+  { title: "2. Shades of teal", desc: "Same colour throughout: normal teal for Posture, deeper for Walk, paler for Eyes.",
+    theme: { posture: TEAL,
+      walk: { c: "#4fb3b6", "c-dark": "#45a0a3", "c-deep": "#2d7a7d", "c-tint": "#e3f3f3", strip: "#d3ecec", bg: "#fff" },
+      eyes: { c: "#93dadc", "c-dark": "#84cacc", "c-deep": "#4fa3a6", "c-tint": "#f0fafa", strip: "#e7f6f6", bg: "#fff" } } },
+  { title: "3. A small detail in the circle", desc: "All teal. A short word sits above the number, and each ring has its own style: solid, dashed, dotted.",
+    theme: { posture: TEAL, walk: TEAL, eyes: TEAL }, word: true, rings: { posture: "", walk: "dashed", eyes: "dotted" } },
+  { title: "4. A soft background tint", desc: "Controls stay teal; only the page behind them is tinted: white, very pale blue, very pale green.",
+    theme: { posture: TEAL, walk: Object.assign({}, TEAL, { bg: "#f2f7fd" }), eyes: Object.assign({}, TEAL, { bg: "#f1f9f4" }) } },
+  { title: "5. Motion when switching", desc: "All teal. Switching tabs slides the page in from the side you clicked, and the number counts up.",
+    theme: { posture: TEAL, walk: TEAL, eyes: TEAL }, motion: true },
+  { title: "1 + 4. Colour with a matching tint", desc: "Idea 1 with the pale background from idea 4 behind each tab.",
+    theme: { posture: TEAL, walk: Object.assign({}, BLUE, { bg: "#f5f9fd" }), eyes: Object.assign({}, GREEN, { bg: "#f5fbf7" }) }, dots: true }
+];
+
+function mount(row, v, tab) {
+  const popup = document.createElement("div");
+  popup.className = "popup";
+  row.appendChild(popup);
+
+  const s = { tab: tab, t: {
+    posture: { on: true, mins: 20, left: 13 },
+    walk: { on: false, mins: 60, left: 60 },
+    eyes: { on: false, mins: 20, left: 20 }
+  } };
+  let countTimer = null;
+
+  function applyTheme() {
+    const th = v.theme[s.tab];
+    Object.keys(th).forEach(function (k) { popup.style.setProperty("--" + k, th[k]); });
+  }
+
+  function draw(animateFrom) {
+    applyTheme();
+    const k = s.tab, t = s.t[k], d = TIMERS[k];
+    const tabs = ORDER.map(function (key) {
+      const dotColour = v.dots ? ' style="--dot:' + v.theme[key]["c-deep"] + '"' : '';
+      return '<button class="tab' + (key === k ? ' on' : '') + '" data-tab="' + key + '">' + TIMERS[key].name +
+        (s.t[key].on ? '<span class="dot"' + dotColour + '></span>' : '') + '</button>';
+    }).join("");
+    const chips = d.chips.map(function (m) {
+      return '<button class="chip' + (m === t.mins ? ' on' : '') + '" data-mins="' + m + '"' + (t.on ? ' disabled' : '') + '>' + m + '</button>';
+    }).join("");
+    const offset = t.on ? 289 * (1 - t.left / t.mins) : 289;
+    const ringClass = v.rings ? v.rings[k] : "";
+    const word = v.word && !t.on ? '<div class="word">' + d.word + '</div>' : '';
+    popup.classList.toggle("animate", !!animateFrom);
+    popup.style.setProperty("--from", animateFrom === "left" ? "-16px" : "16px");
+    popup.innerHTML =
+      '<div class="strip">' + tabs + '<button class="gear" title="Settings">' + GEAR + '</button></div>' +
+      '<div class="body">' +
+        '<div class="ring ' + ringClass + '"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/>' +
+        '<circle class="prog" cx="50" cy="50" r="46" style="stroke-dashoffset:' + offset + '"/></svg>' +
+        '<div class="disc">' + word + '<div class="num">' + (t.on ? t.left : t.mins) + '</div><div class="unit">' + (t.on ? 'min left' : 'minutes') + '</div></div></div>' +
+        '<div class="hint">' + (t.on ? 'Every ' + t.mins + ' minutes' : 'Remind me every…') + '</div>' +
+        '<div class="chips">' + chips + '</div>' +
+        '<input type="range" min="1" max="' + d.max + '" value="' + t.mins + '"' + (t.on ? ' disabled' : '') + '>' +
+        '<button class="primary' + (t.on ? ' stop' : '') + '" data-toggle>' + (t.on ? 'Stop' : 'Start') + '</button>' +
+      '</div>';
+
+    if (animateFrom) countUp(t.on ? t.left : t.mins);
+  }
+
+  function countUp(target) {
+    clearInterval(countTimer);
+    const num = popup.querySelector(".num");
+    let n = 0;
+    const step = Math.max(1, Math.round(target / 12));
+    num.textContent = 0;
+    countTimer = setInterval(function () {
+      n = Math.min(target, n + step);
+      num.textContent = n;
+      if (n === target) clearInterval(countTimer);
+    }, 22);
+  }
+
+  popup.addEventListener("click", function (e) {
+    const tabBtn = e.target.closest("[data-tab]");
+    const chip = e.target.closest(".chip");
+    const toggle = e.target.closest("[data-toggle]");
+    const t = s.t[s.tab];
+    if (tabBtn) {
+      if (tabBtn.dataset.tab === s.tab) return;
+      const from = ORDER.indexOf(tabBtn.dataset.tab) > ORDER.indexOf(s.tab) ? "right" : "left";
+      s.tab = tabBtn.dataset.tab;
+      draw(v.motion ? from : null);
+      return;
+    }
+    if (chip && !chip.disabled) { t.mins = +chip.dataset.mins; t.left = t.mins; }
+    else if (toggle) { t.on = !t.on; t.left = t.mins; }
+    else return;
+    draw();
+  });
+  popup.addEventListener("input", function (e) {
+    if (e.target.type !== "range") return;
+    const t = s.t[s.tab];
+    t.mins = +e.target.value; t.left = t.mins;
+    popup.querySelector(".num").textContent = t.mins;
+    popup.querySelectorAll(".chip").forEach(function (c) { c.classList.toggle("on", +c.dataset.mins === t.mins); });
+  });
+  popup.addEventListener("change", function (e) { if (e.target.type === "range") draw(); });
+  draw();
+}
+
+VARIANTS.forEach(function (v) {
+  const sec = document.createElement("section");
+  sec.innerHTML = "<h2>" + v.title + "</h2><p>" + v.desc + "</p>";
+  const row = document.createElement("div");
+  row.className = "row";
+  sec.appendChild(row);
+  document.getElementById("sections").appendChild(sec);
+  ORDER.forEach(function (tab) { mount(row, v, tab); });
+});
+</script>
+</body>
+</html>

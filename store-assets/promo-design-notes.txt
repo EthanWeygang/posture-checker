@@ -1,0 +1,15 @@
+Created using the built-in image-generation tool and the user's existing promo tile as the brand reference.
+Final exports: opaque RGB PNG; small 440 x 280; marquee 1400 x 560.
+Original image and generated full-resolution images were preserved.
+
+Prompt set:
+Redesign the Posture Checker promo tile with the recognizable three white outlined
+vertebra shapes, subtle embossed depth and soft shadows. Rich navy transitioning
+to saturated turquoise; sweeping arcs and concentric reminder rings. Full bleed,
+square corners, clear at thumbnail size. Only text: Posture Checker, bold white sans serif.
+No badges, ratings, UI screenshots, medical claims or additional slogans.
+
+Small: compact asymmetrical composition, icon at center right, name stacked at
+bottom left; broad curved bands and safe margins.
+Marquee: panoramic composition, large wordmark on the left, front-facing posture
+icon on the right inside a luminous circular halo with subtle timer tick marks.

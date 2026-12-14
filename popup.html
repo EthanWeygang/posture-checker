@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <script src="thirdParty/jquery-3.7.1.min.js"></script>
+    <script src="track.js"></script>
     <script src="popup.js"></script>
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,9 +11,11 @@
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
   </head>
   <body>
-    <div class="top">
-        <div class="brand">Posture Checker</div>
-        <button id="settingsbutton" class="iconbutton" title="Settings">
+    <div class="strip">
+        <button class="tab on" data-tab="posture">Posture<span class="dot"></span></button>
+        <button class="tab" data-tab="walk">Walk<span class="dot"></span></button>
+        <button class="tab" data-tab="eyes">Eyes<span class="dot"></span></button>
+        <button id="settingsbutton" class="gear" title="Settings">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1.08-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1.08 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
 
@@ -25,13 +28,18 @@
                 <span>Help with notifications</span>
                 <span class="arrow">›</span>
             </a>
-            <a class="menurow" href="https://buymeacoffee.com/ethanwey" target="_blank" rel="noopener">
+            <a id="reviewlink" class="menurow" target="_blank" rel="noopener">
+                <span>⭐ Leave a review</span>
+                <span class="arrow">›</span>
+            </a>
+            <a id="coffeelink" class="menurow" href="https://buymeacoffee.com/ethanwey" target="_blank" rel="noopener">
                 <span>☕ Buy me a coffee</span>
                 <span class="arrow">›</span>
             </a>
         </div>
     </div>
 
+    <div class="content">
     <div id="blockedwarning" class="warning" hidden>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
         <div><b>Reminders can't show</b>Notifications are turned off for Posture Checker. Check Chrome's notification settings and your system's Focus / Do Not Disturb.</div>
@@ -50,15 +58,11 @@
 
     <p class="hint" id="hint">Remind me every…</p>
 
-    <div class="chips">
-        <button class="chip" data-minutes="15">15</button>
-        <button class="chip" data-minutes="20">20</button>
-        <button class="chip" data-minutes="30">30</button>
-        <button class="chip" data-minutes="45">45</button>
-    </div>
+    <div class="chips" id="chips"></div>
 
     <input type="range" min="1" max="60" value="20" id="slider">
 
     <button id="startbutton" class="primary">Start</button>
+    </div>
   </body>
 </html>

@@ -8,6 +8,24 @@
 --line: #e7e7e7;
 --warn: #b3261e;
 --warn-tint: #fdecea;
+--strip: #dff1f1;
+}
+
+/* Each tab has its own colour: Posture keeps the original teal */
+body[data-tab="walk"] {
+--teal: #7ab8e8;
+--teal-dark: #6aa6d6;
+--teal-deep: #3d7fb3;
+--teal-tint: #eaf3fb;
+--strip: #dde9f6;
+}
+
+body[data-tab="eyes"] {
+--teal: #8fd3a8;
+--teal-dark: #7dc195;
+--teal-deep: #3f9a63;
+--teal-tint: #ebf7ef;
+--strip: #dcf0e3;
 }
 
 * {
@@ -17,7 +35,7 @@ box-sizing: border-box;
 body {
 width: 300px;
 margin: 0;
-padding: 18px 20px 20px;
+padding: 0;
 text-align: center;
 font-family: 'DM Sans', sans-serif;
 color: var(--ink);
@@ -33,52 +51,111 @@ font-family: inherit;
 cursor: pointer;
 }
 
-.top {
-display: flex;
-align-items: center;
-justify-content: space-between;
-margin-bottom: 8px;
+.content {
+padding: 18px 20px 20px;
 }
 
-.brand {
+/* Chrome-style tab strip */
+.strip {
+position: relative;
 display: flex;
-align-items: center;
-gap: 8px;
-font-weight: 900;
-font-size: 15px;
+align-items: flex-end;
+gap: 2px;
+padding: 8px 8px 0;
+background: var(--strip);
+transition: background 0.25s;
 }
 
-.iconbutton {
-width: 34px;
+.tab {
+position: relative;
+flex: 1;
 height: 34px;
 padding: 0;
-border-radius: 50%;
-border: 2px solid var(--line);
+border: none;
+border-radius: 10px 10px 0 0;
+background: none;
+color: var(--teal-deep);
+font-size: 14px;
+font-weight: 700;
+display: flex;
+align-items: center;
+justify-content: center;
+gap: 6px;
+transition: background 0.15s, color 0.25s;
+}
+
+.tab:hover:not(.on) {
+background: rgba(255,255,255,0.5);
+}
+
+.tab.on {
 background: white;
+color: var(--ink);
+}
+
+/* Curved feet so the active tab flows into the page, like Chrome */
+.tab.on::before,
+.tab.on::after {
+content: "";
+position: absolute;
+bottom: 0;
+width: 10px;
+height: 10px;
+}
+
+.tab.on::before {
+left: -10px;
+background: radial-gradient(circle at 0 0, transparent 9.5px, white 10px);
+}
+
+.tab.on::after {
+right: -10px;
+background: radial-gradient(circle at 100% 0, transparent 9.5px, white 10px);
+}
+
+/* Shows which timers are running, in each tab's own colour */
+.tab .dot {
+display: none;
+width: 6px;
+height: 6px;
+border-radius: 50%;
+}
+
+.tab.running .dot {
+display: block;
+}
+
+.tab[data-tab="posture"] .dot { background: #3f9497; }
+.tab[data-tab="walk"] .dot { background: #3d7fb3; }
+.tab[data-tab="eyes"] .dot { background: #3f9a63; }
+
+.gear {
+flex: none;
+width: 30px;
+height: 30px;
+margin: 0 0 3px 4px;
+padding: 0;
+border: none;
+border-radius: 50%;
+background: none;
 color: var(--teal-deep);
 display: grid;
 place-items: center;
-box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-transition: 0.2s;
 }
 
-.iconbutton:hover {
-border-color: var(--teal);
+.gear:hover {
+background: rgba(255,255,255,0.6);
 }
 
-.iconbutton svg {
-width: 16px;
-height: 16px;
-}
-
-.top {
-position: relative;
+.gear svg {
+width: 17px;
+height: 17px;
 }
 
 .menu {
 position: absolute;
-top: 42px;
-right: 0;
+top: 40px;
+right: 8px;
 z-index: 10;
 width: 230px;
 padding: 6px;

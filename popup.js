@@ -1,8 +1,28 @@
 const RING_LENGTH = 289; // Circumference of the progress ring (2 * PI * 46)
 
+// Each tab has its own alarm, presets and storage keys. Posture keeps the original
+// key names so existing users' settings carry over. Must match TIMERS in background.js.
+const TIMERS = {
+    posture: { alarm: "Posture Alarm", started: "started", slider: "sliderval", chips: [15, 20, 30, 45], max: 60, fallback: 20 },
+    walk: { alarm: "Walk Alarm", started: "walkStarted", slider: "walkSliderval", chips: [30, 45, 60, 90], max: 120, fallback: 60 },
+    eyes: { alarm: "Eyes Alarm", started: "eyesStarted", slider: "eyesSliderval", chips: [15, 20, 30], max: 60, fallback: 20 }
+};
+
 $(document).ready(function() {
+    // Use the published store ID so this also works when testing an unpacked build.
+    $("#reviewlink").attr("href", "https://chromewebstore.google.com/detail/posture-checker/pgdiaifhpkncmcbbpmidjbebohbdjggb/reviews?hl=en-GB");
+    $(document).on("click", "#reviewlink", function(){
+        void track("review_clicked", "popup");
+    });
+    $(document).on("click", "#coffeelink", function(){
+        void track("coffee_clicked", "popup");
+    });
+
+    let tab = "posture";
     let running = false;
     let ticker = null;
+    const minutes = {}; // Chosen interval per tab
+    const started = {}; // Whether each tab's timer is running
 
     // Warn if the user has turned off this extension's notifications
     chrome.notifications.getPermissionLevel(function(level) {
@@ -11,27 +31,51 @@ $(document).ready(function() {
         }
     });
 
-    chrome.storage.sync.get(["os", "sliderval", "soundsOn"], function(result) {
-        if (result.sliderval) {
-            $("#slider").val(result.sliderval);
-        }
-        showInterval();
+    const syncKeys = ["os", "soundsOn"].concat(Object.keys(TIMERS).map(function(key) { return TIMERS[key].slider; }));
+    const localKeys = ["lastTab"].concat(Object.keys(TIMERS).map(function(key) { return TIMERS[key].started; }));
 
-        if (result.os === "mac"){
-            $("#soundrow").remove() // Sound can't be controlled on macOS
-        }
-        else if (result.soundsOn === false) {
-            setMutedLook(true);
-        }
+    chrome.storage.sync.get(syncKeys, function(sync) {
+        chrome.storage.local.get(localKeys, function(local) {
+            Object.keys(TIMERS).forEach(function(key) {
+                minutes[key] = String(sync[TIMERS[key].slider] || TIMERS[key].fallback);
+                started[key] = local[TIMERS[key].started] === true; // Background owns these flags
+            });
+
+            if (sync.os === "mac"){
+                $("#soundrow").remove() // Sound can't be controlled on macOS
+            }
+            else if (sync.soundsOn === false) {
+                setMutedLook(true);
+            }
+
+            showTab(TIMERS[local.lastTab] ? local.lastTab : "posture");
+        });
     });
 
-    chrome.storage.local.get("started", function(result) {
-        setRunning(result.started === true); // Checks in storage if the timer was active when last closed
-    });
+    // Switches to a tab: its colour, presets, slider range and running state
+    function showTab(key) {
+        tab = key;
+        const timer = TIMERS[key];
+        $("body").attr("data-tab", key);
+        $(".tab").each(function() {
+            const tabKey = $(this).data("tab");
+            $(this).toggleClass("on", tabKey === key).toggleClass("running", started[tabKey] === true);
+        });
+
+        $("#chips").empty();
+        timer.chips.forEach(function(m) {
+            $("#chips").append($("<button>").addClass("chip").attr("data-minutes", m).text(m));
+        });
+        $("#slider").attr("max", timer.max).val(minutes[key]);
+
+        setRunning(started[key]);
+    }
 
     // Switches the popup between its idle and running looks
     function setRunning(isRunning) {
         running = isRunning;
+        started[tab] = isRunning;
+        $(".tab[data-tab='" + tab + "']").toggleClass("running", isRunning);
         $("#startbutton").text(running ? "Stop" : "Start").toggleClass("stop", running);
         $("#slider").prop("disabled", running);
         $(".chip").prop("disabled", running);
@@ -47,20 +91,21 @@ $(document).ready(function() {
 
     // Idle look: the circle shows the chosen interval and the ring is empty
     function showInterval() {
-        const minutes = $("#slider").val();
-        $("#sliderval").text(minutes);
-        $("#unit").text(minutes === "1" ? "minute" : "minutes");
+        const value = $("#slider").val();
+        $("#sliderval").text(value);
+        $("#unit").text(value === "1" ? "minute" : "minutes");
         $("#hint").text("Remind me every…");
         $("#progress").css("stroke-dashoffset", RING_LENGTH);
         $(".chip").each(function() {
-            $(this).toggleClass("on", $(this).data("minutes").toString() === minutes);
+            $(this).toggleClass("on", $(this).data("minutes").toString() === value);
         });
     }
 
     // Running look: the circle counts down and the ring drains until the next reminder
     function updateCountdown() {
-        chrome.alarms.get("Posture Alarm", function(alarm) {
-            if (!running) return;
+        const shownTab = tab;
+        chrome.alarms.get(TIMERS[shownTab].alarm, function(alarm) {
+            if (!running || tab !== shownTab) return;
             if (!alarm) { // Background hasn't created it yet
                 $("#hint").text("Starting…");
                 return;
@@ -82,6 +127,19 @@ $(document).ready(function() {
         $("#sounds").toggleClass("on", !muted).attr("title", muted ? "Unmute" : "Mute");
     }
 
+    function saveMinutes() {
+        minutes[tab] = $("#slider").val();
+        chrome.storage.sync.set({ [TIMERS[tab].slider]: minutes[tab] });
+    }
+
+    // Switches tabs and remembers the last one for next time
+    $(document).on("click", ".tab", function(){
+        const key = $(this).data("tab");
+        if (key === tab) return;
+        showTab(key);
+        chrome.storage.local.set({"lastTab": key});
+    });
+
     // Opens and closes the settings menu; clicking anywhere else closes it
     $(document).on("click", "#settingsbutton", function(event){
         event.stopPropagation();
@@ -93,17 +151,18 @@ $(document).ready(function() {
         }
     });
 
-    // Toggles timer
+    // Toggles the current tab's timer
     $(document).on("click", "#startbutton", function(){
-        // Background owns the started flag (storage.local); anything other than true means off
-        chrome.storage.local.get("started", function(result){
-            if (result.started !== true){
-                chrome.runtime.sendMessage({time: $("#slider").val()});
-                chrome.storage.sync.set({"sliderval": $("#slider").val()});
+        const key = tab;
+        // Background owns the started flags (storage.local); anything other than true means off
+        chrome.storage.local.get(TIMERS[key].started, function(result){
+            if (result[TIMERS[key].started] !== true){
+                chrome.runtime.sendMessage({time: $("#slider").val(), timer: key});
+                saveMinutes();
                 setRunning(true);
             }
             else{
-                chrome.runtime.sendMessage({clear: true});
+                chrome.runtime.sendMessage({clear: true, timer: key});
                 setRunning(false);
             }
         });
@@ -122,12 +181,10 @@ $(document).ready(function() {
     $(document).on("click", ".chip", function(){
         $("#slider").val($(this).data("minutes"));
         showInterval();
-        chrome.storage.sync.set({ "sliderval": $("#slider").val() });
+        saveMinutes();
     });
 
     // Updates slider value display; only save on release to stay under sync write quotas
     $("#slider").on("input", showInterval);
-    $("#slider").on("change", function(){
-        chrome.storage.sync.set({ "sliderval": $("#slider").val() });
-    });
+    $("#slider").on("change", saveMinutes);
 });
