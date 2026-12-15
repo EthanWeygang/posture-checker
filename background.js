@@ -70,8 +70,12 @@ const TIMERS = {
     eyes: { alarm: "Eyes Alarm", started: "eyesStarted", interval: "eyesInterval", title: "Eye break", quips: eyeQuips }
 };
 
+const SNOOZE_MINUTES = 5;
+
+// Matches both a timer's repeating alarm and its one-off snooze alarm ("Walk Alarm Snooze")
 function timerForAlarm(name) {
-    return Object.keys(TIMERS).find(function(key) { return TIMERS[key].alarm === name; }) || "posture";
+    const base = name.replace(/ Snooze$/, "");
+    return Object.keys(TIMERS).find(function(key) { return TIMERS[key].alarm === base; }) || "posture";
 }
 
 chrome.runtime.setUninstallURL("https://tally.so/r/VL0qRg");
@@ -102,7 +106,7 @@ chrome.runtime.onInstalled.addListener((details) => {
 
 
 
-chrome.runtime.onMessage.addListener(function(request){ // Makes listener which executes code every time button is pressed
+chrome.runtime.onMessage.addListener(function(request, sender, sendResponse){ // Makes listener which executes code every time button is pressed
     const key = TIMERS[request.timer] ? request.timer : "posture";
     const timer = TIMERS[key];
 
@@ -123,6 +127,7 @@ chrome.runtime.onMessage.addListener(function(request){ // Makes listener which 
     else if (request.clear){ //If message is to clear alarm
         
         chrome.storage.local.set({[timer.started]: false});
+        chrome.alarms.clear(timer.alarm + " Snooze"); // A stopped timer shouldn't come back from a snooze
         chrome.alarms.clear(timer.alarm, (wasCleared) => { //Clear alarm and recieve result
             if (wasCleared){
                 console.log(timer.alarm.toUpperCase() + " CLEARED");
@@ -135,6 +140,11 @@ chrome.runtime.onMessage.addListener(function(request){ // Makes listener which 
     }
     else if (request.test){ //If message is to send a test reminder from the welcome page
         showReminder("posture");
+    }
+    else if (request.snooze){ //If message is to snooze a pop-up reminder; the repeating alarm keeps going
+        chrome.alarms.create(timer.alarm + " Snooze", {delayInMinutes: SNOOZE_MINUTES});
+        console.log(timer.alarm.toUpperCase() + " SNOOZED FOR " + SNOOZE_MINUTES + " MINUTES");
+        sendResponse({});
     };
 });
 
@@ -144,8 +154,12 @@ chrome.alarms.onAlarm.addListener(function(alarm) { //Add listener which execute
 
 function showReminder(key) {
     const timer = TIMERS[key];
-    chrome.storage.sync.get("soundsOn", function(result) {
+    chrome.storage.sync.get(["soundsOn", "popupReminders"], function(result) {
             const randomQuip = timer.quips[Math.floor(Math.random() * timer.quips.length)];
+            if (result.popupReminders !== false) { // Pop-ups are the default; only an explicit off uses notifications
+                openReminderWindow(key, randomQuip);
+                return;
+            }
             var notif = {
                 type: "basic",
                 title: timer.title,
@@ -170,6 +184,39 @@ function showReminder(key) {
                 });
             });
     })
+}
+
+const REMINDER_WIDTH = 380;
+const REMINDER_HEIGHT = 300;
+
+// Opens the pop-up reminder in the middle of the current Chrome window, replacing this
+// timer's previous one if it's still open. Window ids live in storage.session because the
+// service worker can be shut down between reminders.
+function openReminderWindow(key, message) {
+    const url = "reminder.html?timer=" + key + "&message=" + encodeURIComponent(message);
+    const windowKey = "reminderWindow_" + key;
+
+    chrome.storage.session.get(windowKey, function(stored) {
+        if (stored[windowKey]) {
+            chrome.windows.remove(stored[windowKey], function() { void chrome.runtime.lastError; });
+        }
+
+        chrome.windows.getLastFocused(function(current) {
+            const options = {url: url, type: "popup", width: REMINDER_WIDTH, height: REMINDER_HEIGHT, focused: true};
+            if (!chrome.runtime.lastError && current && current.width) {
+                options.left = Math.round(current.left + (current.width - REMINDER_WIDTH) / 2);
+                options.top = Math.round(current.top + (current.height - REMINDER_HEIGHT) / 2);
+            }
+            chrome.windows.create(options, function(created) {
+                if (chrome.runtime.lastError || !created) {
+                    console.error("REMINDER WINDOW FAILED: " + (chrome.runtime.lastError && chrome.runtime.lastError.message));
+                    return;
+                }
+                chrome.storage.session.set({[windowKey]: created.id});
+                console.log("REMINDER WINDOW OPENED");
+            });
+        });
+    });
 }
 
 // Restore the timer state when Chrome starts up

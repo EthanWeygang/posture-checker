@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop-up Reminder Mockups</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #23393a; --muted: #6f8586; --line: #e7e7e7; --page: #f4f7f7; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px 64px; background: var(--page); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+button { font-family: inherit; cursor: pointer; }
+.wrap { max-width: 1120px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; }
+.wrap > p { margin: 0 0 28px; color: var(--muted); max-width: 720px; line-height: 1.5; }
+section { margin-bottom: 48px; }
+h2 { margin: 0 0 4px; font-size: 19px; font-weight: 900; }
+section > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 760px; line-height: 1.5; }
+.row { display: flex; gap: 20px; flex-wrap: wrap; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+
+/* A blurred "desktop" behind each window, so it reads as popping up over your work */
+.desk { width: 352px; height: 300px; border-radius: 12px; position: relative; overflow: hidden; display: grid; place-items: center;
+  background: linear-gradient(160deg, #c9d3dc, #aab7c4); }
+.desk::before { content: ""; position: absolute; inset: 18px 18px 40px; border-radius: 6px; background: #eef1f4; opacity: .55; }
+.desk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: rgba(30,40,50,.35); }
+
+/* Pop-up window frame, roughly what chrome.windows.create({type: "popup"}) gives */
+.win { position: relative; z-index: 1; width: 300px; background: #fff; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 18px 40px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.12); animation: pop .35s cubic-bezier(.2,1.4,.4,1); }
+.win.wide { width: 330px; }
+.bar { height: 26px; background: #f1f3f4; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 11px; color: #5f6368; }
+.bar .x { font-size: 14px; line-height: 1; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.btn { height: 42px; border-radius: 12px; border: 2px solid var(--c); background: var(--c); color: #fff; font-size: 15px; font-weight: 900; box-shadow: 0 4px 8px rgba(0,0,0,.12); padding: 0 16px; }
+.btn.ghost { background: #fff; color: var(--c-deep); border-color: var(--line); box-shadow: none; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* ---------- A: Card with ring ---------- */
+.a .body { padding: 18px 22px 20px; text-align: center; }
+.a .ring { position: relative; width: 104px; height: 104px; margin: 0 auto 10px; }
+.a .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.a .ring circle { fill: none; stroke-width: 7; }
+.a .ring .track { stroke: var(--c-tint); }
+.a .ring .prog { stroke: var(--c-deep); stroke-linecap: round; stroke-dasharray: 289; }
+.a .disc { position: absolute; inset: 11px; border-radius: 50%; background: var(--c); display: grid; place-content: center; color: #fff; box-shadow: 0 6px 12px rgba(0,0,0,.18); }
+.a .disc .n { font-size: 30px; font-weight: 900; line-height: 1; }
+.a .disc .u { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.a h3 { margin: 0 0 4px; font-size: 20px; font-weight: 900; }
+.a .msg { margin: 0 0 16px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.a .btns { display: flex; gap: 8px; }
+.a .btns .btn { flex: 1; }
+
+/* ---------- B: Full colour ---------- */
+.b .body { background: var(--c); color: #fff; padding: 26px 22px 22px; text-align: center; }
+.b .big { font-size: 46px; font-weight: 900; line-height: 1; margin-bottom: 6px; }
+.b h3 { margin: 0 0 6px; font-size: 22px; font-weight: 900; }
+.b .msg { margin: 0 0 18px; font-size: 14px; opacity: .95; line-height: 1.4; }
+.b .bar2 { height: 6px; border-radius: 6px; background: rgba(255,255,255,.35); overflow: hidden; margin: 0 0 18px; }
+.b .bar2 span { display: block; height: 100%; background: #fff; width: 100%; }
+.b .btns { display: flex; gap: 8px; }
+.b .btn { flex: 1; background: #fff; color: var(--c-deep); border-color: #fff; }
+.b .btn.ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.7); }
+
+/* ---------- C: Compact strip ---------- */
+.c .body { display: flex; align-items: stretch; }
+.c .side { width: 8px; background: var(--c); }
+.c .main { flex: 1; padding: 16px 16px 16px 16px; text-align: left; }
+.c .head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.c h3 { margin: 0; font-size: 17px; font-weight: 900; }
+.c .tag { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--c-deep); }
+.c .msg { margin: 4px 0 14px; color: var(--muted); font-size: 13.5px; line-height: 1.4; }
+.c .btns { display: flex; gap: 8px; align-items: center; }
+.c .btn { height: 36px; font-size: 14px; border-radius: 10px; }
+.c .count { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--c-deep); }
+
+.notes { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.notes h2 { margin: 0 0 8px; font-size: 18px; }
+.notes ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+.replay { margin: 0 0 24px; height: 36px; padding: 0 16px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 700; color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pop-up reminders</h1>
+  <p>A small window opens in the middle of the screen, plays the sound and stays until you deal with it. Each design is shown for Posture, Walk and Eyes, in that tab's colour. The Eyes version runs a real 20-second countdown.</p>
+  <button class="replay" id="replay">Replay animations</button>
+  <div id="sections"></div>
+
+  <div class="notes">
+    <h2>How it would work</h2>
+    <ul>
+      <li><b>Setting:</b> a "Pop-up reminders" switch in the settings menu. Off means today's normal notifications.</li>
+      <li><b>Buttons:</b> <b>Done</b> closes it. <b>5 more min</b> snoozes just that timer. The window can't be dismissed by accident, but closing it works like Done.</li>
+      <li><b>Eyes:</b> the 20-second countdown runs in the window, then Done lights up. You can skip it any time.</li>
+      <li><b>Sound:</b> plays from the window itself, using the existing mute switch.</li>
+      <li><b>Permissions:</b> none needed. Chrome lets extensions open their own pop-up windows.</li>
+      <li><b>Limits:</b> it opens on whichever screen Chrome is on, and only while Chrome is running (same as now).</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const THEMES = {
+  posture: { c: "#6ecacd", "c-deep": "#3f9497", "c-tint": "#e9f7f7" },
+  walk: { c: "#7ab8e8", "c-deep": "#3d7fb3", "c-tint": "#eaf3fb" },
+  eyes: { c: "#8fd3a8", "c-deep": "#3f9a63", "c-tint": "#ebf7ef" }
+};
+const MODES = {
+  posture: { label: "Posture", title: "Posture check", msg: "Your shoulders are trying to become earrings. Sit back and relax them.", big: "Sit tall" },
+  walk: { label: "Walk", title: "Time to move", msg: "Stand up and walk around for a couple of minutes.", big: "Up!" },
+  eyes: { label: "Eyes", title: "Eye break", msg: "Look at something 20 feet (6 m) away until the timer runs out.", big: "20" }
+};
+const ORDER = ["posture", "walk", "eyes"];
+
+function windowBar() { return '<div class="bar"><span>Posture Checker</span><span class="x">×</span></div>'; }
+
+function buttons(mode) {
+  if (mode === "eyes") return '<button class="btn ghost" data-skip>Skip</button><button class="btn" data-done disabled>Done</button>';
+  return '<button class="btn ghost">5 more min</button><button class="btn">Done</button>';
+}
+
+const DESIGNS = [
+  { key: "a", title: "A. Card with ring", desc: "The popup's ring and circle, scaled down. The circle shows the timer's name, or the 20-second countdown for Eyes. A short title, one line of text and two buttons.",
+    render: function (mode) {
+      const m = MODES[mode];
+      const disc = mode === "eyes" ? '<div class="n" data-n>20</div><div class="u">seconds</div>' : '<div class="u">' + m.label + '</div>';
+      return windowBar() + '<div class="body"><div class="ring"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="46"/>' +
+        '<circle class="prog" cx="50" cy="50" r="46" style="stroke-dashoffset:0" data-ring/></svg><div class="disc">' + disc + '</div></div>' +
+        '<h3>' + m.title + '</h3><p class="msg">' + m.msg + '</p><div class="btns">' + buttons(mode) + '</div></div>';
+    } },
+  { key: "b", title: "B. Full colour", desc: "The whole window is the timer's colour, so you know which reminder it is before you read anything. Big, bold and hard to ignore.",
+    render: function (mode) {
+      const m = MODES[mode];
+      const top = mode === "eyes" ? '<div class="big" data-n>20</div>' : '<div class="big">' + m.big + '</div>';
+      const bar = mode === "eyes" ? '<div class="bar2"><span data-bar></span></div>' : '';
+      return windowBar() + '<div class="body">' + top + '<h3>' + m.title + '</h3><p class="msg">' + m.msg + '</p>' + bar + '<div class="btns">' + buttons(mode) + '</div></div>';
+    } },
+  { key: "c", title: "C. Compact strip", desc: "Smaller and calmer: a white window with a coloured edge. Closest to a normal notification, just bigger and in the middle of the screen.",
+    wide: true,
+    render: function (mode) {
+      const m = MODES[mode];
+      const count = mode === "eyes" ? '<span class="count" data-n>20s</span>' : '';
+      return windowBar() + '<div class="body"><div class="side"></div><div class="main"><div class="head"><h3>' + m.title + '</h3><span class="tag">' + m.label + '</span></div>' +
+        '<p class="msg">' + m.msg + '</p><div class="btns">' + buttons(mode) + count + '</div></div></div>';
+    } }
+];
+
+const timers = [];
+
+function startCountdown(win, design) {
+  let left = 20;
+  const n = win.querySelector("[data-n]");
+  const ring = win.querySelector("[data-ring]");
+  const bar = win.querySelector("[data-bar]");
+  const done = win.querySelector("[data-done]");
+  const t = setInterval(function () {
+    left -= 1;
+    if (n) n.textContent = design === "c" ? left + "s" : left;
+    if (ring) ring.style.strokeDashoffset = 289 * (1 - left / 20);
+    if (bar) bar.style.width = (left / 20 * 100) + "%";
+    if (left <= 0) {
+      clearInterval(t);
+      if (n) n.textContent = design === "c" ? "Done!" : "✓";
+      if (done) done.disabled = false;
+    }
+  }, 1000);
+  timers.push(t);
+}
+
+function build() {
+  timers.forEach(clearInterval);
+  timers.length = 0;
+  const root = document.getElementById("sections");
+  root.innerHTML = "";
+  DESIGNS.forEach(function (d) {
+    const sec = document.createElement("section");
+    sec.innerHTML = "<h2>" + d.title + "</h2><p>" + d.desc + "</p>";
+    const row = document.createElement("div");
+    row.className = "row";
+    ORDER.forEach(function (mode) {
+      const col = document.createElement("div");
+      col.innerHTML = '<div class="label">' + MODES[mode].label + '</div>';
+      const desk = document.createElement("div");
+      desk.className = "desk";
+      const win = document.createElement("div");
+      win.className = "win " + d.key + (d.wide ? " wide" : "");
+      Object.keys(THEMES[mode]).forEach(function (k) { win.style.setProperty("--" + k, THEMES[mode][k]); });
+      win.innerHTML = d.render(mode);
+      desk.appendChild(win);
+      col.appendChild(desk);
+      row.appendChild(col);
+      if (mode === "eyes") startCountdown(win, d.key);
+    });
+    sec.appendChild(row);
+    root.appendChild(sec);
+  });
+}
+
+document.getElementById("replay").addEventListener("click", build);
+build();
+</script>
+</body>
+</html>

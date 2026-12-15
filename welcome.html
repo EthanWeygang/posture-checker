@@ -11,7 +11,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
   </head>
-  <body>
+  <body class="mode-popup">
     <main class="card">
         <img class="logo" src="content/128x128_trans.png" alt="">
         <h1>Welcome to Posture Checker</h1>
@@ -21,7 +21,8 @@
             <span class="num">1</span>
             <div>
                 <h2>Send a test reminder</h2>
-                <p>Click the button and watch the corner of your screen.</p>
+                <p class="popup-only">Click the button. A small reminder window should open in the middle of your screen.</p>
+                <p class="notify-only">Click the button and watch the corner of your screen.</p>
                 <button id="testbutton" class="primary">Send test reminder</button>
             </div>
         </section>
@@ -29,22 +30,35 @@
         <section class="step" id="askstep" hidden>
             <span class="num">2</span>
             <div>
-                <h2>Did a reminder pop up?</h2>
+                <h2 class="popup-only">Did a reminder window open?</h2>
+                <h2 class="notify-only">Did a reminder pop up?</h2>
                 <div class="choices">
                     <button id="yesbutton" class="choice">Yes, I saw it</button>
-                    <button id="nobutton" class="choice">No, or I only heard a beep</button>
+                    <button id="nobutton" class="choice"><span class="popup-only">No, nothing opened</span><span class="notify-only">No, or I only heard a beep</span></button>
                 </div>
             </div>
         </section>
 
         <section id="success" class="result good" hidden>
             <h2>You're all set!</h2>
-            <p>Click the Posture Checker icon in your toolbar, pick how often you want reminding, and press <b>Start</b>. You can close this tab.</p>
+            <p>Click the Posture Checker icon in your toolbar, pick a timer and how often you want reminding, and press <b>Start</b>. You can close this tab.</p>
+            <p class="popup-only small">Prefer small notifications in the corner instead? Turn off <b>Pop-up reminders</b> in the Posture Checker settings menu.</p>
         </section>
 
         <section id="fix" class="result" hidden>
             <h2>Let's fix that</h2>
 
+            <div class="popup-only">
+                <ol>
+                    <li>Look behind your other windows, and on your other screen if you have one. The reminder opens in the middle of the Chrome window you used last.</li>
+                    <li>Close Chrome completely, open it again, and send another test.</li>
+                    <li>Still nothing? Use normal notifications instead. They show in the corner of your screen and work the same way.
+                        <div><button id="usenotifications" class="choice">Use notifications instead</button></div>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="notify-only">
             <div class="os win">
                 <h3>On Windows</h3>
                 <ol>
@@ -94,6 +108,7 @@
             <ol>
                 <li>If you ever clicked "Turn off notifications" on a Posture Checker reminder, Chrome blocks them and the Posture Checker popup shows a red warning. Removing and re-adding the extension turns them back on.</li>
             </ol>
+            </div>
 
             <p class="retry">Changed something? <button id="retrybutton" class="link">Send another test</button></p>
         </section>

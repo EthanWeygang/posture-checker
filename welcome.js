@@ -6,6 +6,25 @@ document.addEventListener("DOMContentLoaded", function() {
         document.body.classList.add("os-" + os);
     });
 
+    // Pop-ups are the default; only an explicit off means normal notifications
+    function setMode(popups) {
+        document.body.classList.toggle("mode-popup", popups);
+        document.body.classList.toggle("mode-notify", !popups);
+    }
+    chrome.storage.sync.get("popupReminders", function(result) {
+        setMode(result.popupReminders !== false);
+    });
+
+    // Switches to normal notifications and hides the old answer so they can test again
+    document.getElementById("usenotifications").addEventListener("click", function() {
+        chrome.storage.sync.set({"popupReminders": false});
+        setMode(false);
+        document.getElementById("fix").hidden = true;
+        document.getElementById("askstep").hidden = true;
+        document.getElementById("testbutton").textContent = "Send test reminder";
+        document.getElementById("testbutton").scrollIntoView({behavior: "smooth", block: "center"});
+    });
+
     function sendTest() {
         void track("test_clicked", "welcome");
         chrome.runtime.sendMessage({test: true});

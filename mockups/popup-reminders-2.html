@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pop-up Reminders 2</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #23393a; --muted: #6f8586; --line: #e7e7e7; --page: #f4f7f7; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px 64px; background: var(--page); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+button { font-family: inherit; cursor: pointer; }
+.wrap { max-width: 1200px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; }
+.wrap > p { margin: 0 0 20px; color: var(--muted); max-width: 720px; line-height: 1.5; }
+section { margin-bottom: 48px; }
+h2 { margin: 0 0 4px; font-size: 19px; font-weight: 900; }
+section > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 760px; line-height: 1.5; }
+.row { display: flex; gap: 20px; flex-wrap: wrap; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.replay { margin: 0 0 28px; height: 36px; padding: 0 16px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 700; color: var(--ink); }
+
+.desk { width: 372px; height: 380px; border-radius: 12px; position: relative; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, #c9d3dc, #aab7c4); }
+.desk::before { content: ""; position: absolute; inset: 18px 18px 40px; border-radius: 6px; background: #eef1f4; opacity: .55; }
+.desk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: rgba(30,40,50,.35); }
+
+.win { position: relative; z-index: 1; width: 320px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.12); animation: pop .45s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pop { from { transform: scale(.8) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bar { height: 26px; background: #f1f3f4; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 11px; color: #5f6368; }
+
+/* Buttons never wrap or touch the edges */
+.btns { display: flex; gap: 8px; }
+.btn { flex: 1 1 0; min-width: 0; height: 42px; padding: 0 10px; border-radius: 12px; border: 2px solid var(--c); background: var(--c); color: #fff; font-size: 15px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform .1s, opacity .2s; }
+.btn:active { transform: scale(.97); }
+.btn.ghost { background: #fff; color: var(--c-deep); border-color: var(--line); }
+.btn:disabled { opacity: .45; cursor: default; }
+
+/* ---------- D: Breathe ---------- */
+.d .body { padding: 22px 24px 22px; text-align: center; background: radial-gradient(circle at 50% 38%, var(--c-tint), #fff 70%); }
+.d .orb { position: relative; width: 120px; height: 120px; margin: 0 auto 14px; }
+.d .orb span { position: absolute; inset: 0; border-radius: 50%; background: var(--c); }
+.d .orb span:nth-child(1) { opacity: .18; animation: breathe 4s ease-in-out infinite; }
+.d .orb span:nth-child(2) { opacity: .3; inset: 12px; animation: breathe 4s ease-in-out infinite .25s; }
+.d .orb span:nth-child(3) { inset: 26px; display: grid; place-content: center; color: #fff; font-weight: 900; font-size: 26px; box-shadow: 0 8px 18px rgba(0,0,0,.18); }
+@keyframes breathe { 0%,100% { transform: scale(.82); } 50% { transform: scale(1.08); } }
+.d h3 { margin: 0 0 4px; font-size: 21px; font-weight: 900; }
+.d .msg { margin: 0 0 18px; color: var(--muted); font-size: 14px; line-height: 1.4; }
+
+/* ---------- E: Wave ---------- */
+.e .body { position: relative; padding: 26px 24px 22px; text-align: center; color: #fff; background: var(--c); overflow: hidden; }
+.e .wave { position: absolute; left: -50%; width: 200%; height: 120px; bottom: -60px; border-radius: 45%; background: rgba(255,255,255,.18); animation: spin 9s linear infinite; }
+.e .wave.two { bottom: -72px; background: rgba(255,255,255,.12); animation-duration: 13s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.e .kicker { position: relative; font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.e h3 { position: relative; margin: 6px 0 6px; font-size: 30px; font-weight: 900; line-height: 1.05; }
+.e .msg { position: relative; margin: 0 0 20px; font-size: 14px; line-height: 1.4; opacity: .95; }
+.e .btns { position: relative; }
+.e .btn { background: #fff; color: var(--c-deep); border-color: #fff; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+.e .btn.ghost { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.75); box-shadow: none; }
+
+/* ---------- F: Split ---------- */
+.f .body { display: flex; min-height: 196px; }
+.f .left { width: 112px; flex: none; background: var(--c); color: #fff; display: grid; place-content: center; text-align: center; position: relative; overflow: hidden; }
+.f .left .n { font-size: 44px; font-weight: 900; line-height: 1; position: relative; }
+.f .left .u { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; opacity: .9; position: relative; }
+.f .left::before { content: ""; position: absolute; width: 160px; height: 160px; border-radius: 50%; border: 18px solid rgba(255,255,255,.14); top: -50px; left: -60px; }
+.f .left::after { content: ""; position: absolute; width: 90px; height: 90px; border-radius: 50%; background: rgba(255,255,255,.12); bottom: -30px; right: -30px; animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { transform: translate(-8px, -10px); } }
+.f .right { flex: 1; min-width: 0; padding: 18px 16px 16px; display: flex; flex-direction: column; }
+.f h3 { margin: 0 0 4px; font-size: 18px; font-weight: 900; }
+.f .msg { margin: 0 0 auto; color: var(--muted); font-size: 13.5px; line-height: 1.4; padding-bottom: 14px; }
+.f .btns { flex-direction: column; gap: 6px; }
+.f .btn { flex: none; height: 38px; font-size: 14px; }
+
+/* ---------- G: Big ring ---------- */
+.g .body { padding: 20px 24px 22px; text-align: center; }
+.g .ring { position: relative; width: 148px; height: 148px; margin: 0 auto 12px; }
+.g .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.g .ring circle { fill: none; stroke-width: 10; }
+.g .ring .track { stroke: var(--c-tint); }
+.g .ring .prog { stroke: var(--c); stroke-linecap: round; stroke-dasharray: 289; transition: stroke-dashoffset 1s linear; }
+.g .ring .dash { stroke: var(--c-deep); stroke-width: 3; stroke-dasharray: 2 7; opacity: .35; animation: turn 20s linear infinite; transform-origin: 50% 50%; }
+@keyframes turn { to { transform: rotate(360deg); } }
+.g .inner { position: absolute; inset: 0; display: grid; place-content: center; }
+.g .inner .n { font-size: 46px; font-weight: 900; line-height: 1; color: var(--c-deep); }
+.g .inner .u { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.g h3 { margin: 0 0 16px; font-size: 17px; font-weight: 900; }
+
+.notes { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.notes h2 { margin: 0 0 8px; font-size: 18px; }
+.notes ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pop-up reminders, round two</h1>
+  <p>Four livelier takes, same colours and the same short wording. Everything moves a little: the shapes animate, and Eyes runs a real 20-second countdown in every design.</p>
+  <button class="replay" id="replay">Replay animations</button>
+  <div id="sections"></div>
+  <div class="notes">
+    <h2>Same in every design</h2>
+    <ul>
+      <li><b>Snooze</b> pushes just that timer back 5 minutes. <b>Done</b> closes the window.</li>
+      <li><b>Eyes</b> counts down from 20, then Done lights up. <b>Skip</b> works any time.</li>
+      <li>Buttons keep their text on one line and stay inside the window at any size.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const THEMES = {
+  posture: { c: "#6ecacd", "c-deep": "#3f9497", "c-tint": "#e9f7f7" },
+  walk: { c: "#7ab8e8", "c-deep": "#3d7fb3", "c-tint": "#eaf3fb" },
+  eyes: { c: "#8fd3a8", "c-deep": "#3f9a63", "c-tint": "#ebf7ef" }
+};
+const MODES = {
+  posture: { label: "Posture", title: "Posture check", short: "Sit tall", msg: "Drop your shoulders and sit back.", orb: "↑" },
+  walk: { label: "Walk", title: "Time to move", short: "Get up!", msg: "Walk around for a couple of minutes.", orb: "→" },
+  eyes: { label: "Eyes", title: "Eye break", short: "Look away", msg: "Find something 20 ft (6 m) away.", orb: "20" }
+};
+const ORDER = ["posture", "walk", "eyes"];
+const BAR = '<div class="bar"><span>Posture Checker</span><span>×</span></div>';
+
+function buttons(mode) {
+  return mode === "eyes"
+    ? '<div class="btns"><button class="btn ghost">Skip</button><button class="btn" data-done disabled>Done</button></div>'
+    : '<div class="btns"><button class="btn ghost">Snooze</button><button class="btn">Done</button></div>';
+}
+
+const DESIGNS = [
+  { key: "d", title: "D. Breathe", desc: "A soft circle slowly grows and shrinks, like a breathing guide, so the reminder feels calming instead of nagging. Breathe in as it grows, out as it shrinks.",
+    render: function (m, mode) {
+      const centre = mode === "eyes" ? '<span data-n>20</span>' : '<span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase">' + m.label + '</span>';
+      return BAR + '<div class="body"><div class="orb"><span></span><span></span>' + centre + '</div>' +
+        '<h3>' + m.title + '</h3><p class="msg">' + m.msg + '</p>' + buttons(mode) + '</div>';
+    } },
+  { key: "e", title: "E. Wave", desc: "Full colour with slow white waves rolling along the bottom. Big headline, tiny label above it. Bold, friendly and impossible to mistake for another app.",
+    render: function (m, mode) {
+      const head = mode === "eyes" ? '<span data-n>20</span> seconds' : m.short;
+      return BAR + '<div class="body"><div class="wave"></div><div class="wave two"></div><div class="kicker">' + m.title + '</div>' +
+        '<h3>' + head + '</h3><p class="msg">' + m.msg + '</p>' + buttons(mode) + '</div>';
+    } },
+  { key: "f", title: "F. Split", desc: "A coloured block on the left holds the timer's word or the countdown, with floating circles behind it. The message and stacked buttons sit on the right, so nothing gets squeezed.",
+    render: function (m, mode) {
+      const left = mode === "eyes" ? '<div class="n" data-n>20</div><div class="u">seconds</div>' : '<div class="u" style="font-size:15px">' + m.label + '</div>';
+      return BAR + '<div class="body"><div class="left">' + left + '</div><div class="right"><h3>' + m.title + '</h3><p class="msg">' + m.msg + '</p>' +
+        buttons(mode).replace('class="btns"', 'class="btns"').replace(/(<button class="btn ghost">[^<]*<\/button>)(<button[^>]*>[^<]*<\/button>)/, '$2$1') + '</div></div>';
+    } },
+  { key: "g", title: "G. Big ring", desc: "One large ring fills the window with a slowly turning dotted halo. Posture and Walk show a 10-second 'do it now' countdown so you actually move; Eyes counts 20.",
+    render: function (m, mode) {
+      const secs = mode === "eyes" ? 20 : 10;
+      return BAR + '<div class="body"><div class="ring"><svg viewBox="0 0 100 100"><circle class="dash" cx="50" cy="50" r="49"/><circle class="track" cx="50" cy="50" r="42"/>' +
+        '<circle class="prog" cx="50" cy="50" r="42" data-ring style="stroke-dasharray:264;stroke-dashoffset:0"/></svg>' +
+        '<div class="inner"><div class="n" data-n data-secs="' + secs + '">' + secs + '</div><div class="u">' + m.short + '</div></div></div>' +
+        '<h3>' + m.msg + '</h3>' + buttons(mode).replace(' data-done disabled', '') + '</div>';
+    } }
+];
+
+const timers = [];
+
+// Counts down any [data-n] that is a number, filling the ring and enabling Done at the end
+function countdown(win, design, mode) {
+  const n = win.querySelector("[data-n]");
+  if (!n || isNaN(parseInt(n.textContent))) return;
+  const total = parseInt(n.dataset.secs || n.textContent);
+  const ring = win.querySelector("[data-ring]");
+  const done = win.querySelector("[data-done]");
+  let left = total;
+  const t = setInterval(function () {
+    left -= 1;
+    n.textContent = left;
+    if (ring) ring.style.strokeDashoffset = 264 * (1 - left / total);
+    if (left <= 0) {
+      clearInterval(t);
+      n.textContent = "✓";
+      if (done) done.disabled = false;
+    }
+  }, 1000);
+  timers.push(t);
+}
+
+function build() {
+  timers.forEach(clearInterval);
+  timers.length = 0;
+  const root = document.getElementById("sections");
+  root.innerHTML = "";
+  DESIGNS.forEach(function (d) {
+    const sec = document.createElement("section");
+    sec.innerHTML = "<h2>" + d.title + "</h2><p>" + d.desc + "</p>";
+    const row = document.createElement("div");
+    row.className = "row";
+    ORDER.forEach(function (mode) {
+      const col = document.createElement("div");
+      col.innerHTML = '<div class="label">' + MODES[mode].label + '</div>';
+      const desk = document.createElement("div");
+      desk.className = "desk";
+      const win = document.createElement("div");
+      win.className = "win " + d.key;
+      Object.keys(THEMES[mode]).forEach(function (k) { win.style.setProperty("--" + k, THEMES[mode][k]); });
+      win.innerHTML = d.render(MODES[mode], mode);
+      desk.appendChild(win);
+      col.appendChild(desk);
+      row.appendChild(col);
+      countdown(win, d.key, mode);
+    });
+    sec.appendChild(row);
+    root.appendChild(sec);
+  });
+}
+
+document.getElementById("replay").addEventListener("click", build);
+build();
+</script>
+</body>
+</html>

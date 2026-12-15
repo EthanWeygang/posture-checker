@@ -1,0 +1,225 @@
+/* Colours match each tab in the popup */
+:root {
+--c: #6ecacd;
+--c-deep: #3f9497;
+}
+
+body[data-timer="walk"] {
+--c: #7ab8e8;
+--c-deep: #3d7fb3;
+}
+
+body[data-timer="eyes"] {
+--c: #8fd3a8;
+--c-deep: #3f9a63;
+}
+
+* {
+box-sizing: border-box;
+}
+
+html,
+body {
+height: 100%;
+}
+
+body {
+margin: 0;
+display: grid;
+place-items: center;
+position: relative;
+overflow: hidden;
+background: var(--c);
+color: white;
+text-align: center;
+font-family: 'DM Sans', sans-serif;
+}
+
+button {
+font-family: inherit;
+cursor: pointer;
+}
+
+.fx {
+position: absolute;
+inset: 0;
+pointer-events: none;
+}
+
+.content {
+position: relative;
+width: 100%;
+max-width: 340px;
+padding: 22px 24px;
+}
+
+.kicker {
+font-size: 12px;
+font-weight: 700;
+letter-spacing: 0.12em;
+text-transform: uppercase;
+opacity: 0.9;
+}
+
+h1 {
+margin: 6px 0;
+font-size: 32px;
+font-weight: 900;
+line-height: 1.05;
+}
+
+.msg {
+margin: 0 0 20px;
+font-size: 14px;
+line-height: 1.4;
+opacity: 0.95;
+}
+
+.btns {
+display: flex;
+gap: 8px;
+}
+
+.btn {
+flex: 1 1 0;
+min-width: 0;
+height: 42px;
+padding: 0 10px;
+border-radius: 12px;
+border: 2px solid white;
+background: white;
+color: var(--c-deep);
+font-size: 15px;
+font-weight: 900;
+white-space: nowrap;
+box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+}
+
+.btn.ghost {
+background: rgba(255,255,255,0.15);
+color: white;
+border-color: rgba(255,255,255,0.75);
+box-shadow: none;
+}
+
+.btn:disabled {
+opacity: 0.5;
+cursor: default;
+}
+
+/* Background 1: rolling waves */
+.wave {
+position: absolute;
+left: -50%;
+width: 200%;
+height: 140px;
+bottom: -70px;
+border-radius: 45%;
+background: rgba(255,255,255,0.18);
+animation: spin 9s linear infinite;
+}
+
+.wave.two {
+bottom: -84px;
+background: rgba(255,255,255,0.12);
+animation-duration: 13s;
+}
+
+@keyframes spin {
+to { transform: rotate(360deg); }
+}
+
+/* Background 2: bubbles floating up */
+.bubble {
+position: absolute;
+bottom: -90px;
+border-radius: 50%;
+background: rgba(255,255,255,0.22);
+animation: float-up 5s ease-in infinite;
+}
+
+.bubble:nth-child(1) { left: 6%; width: 70px; height: 70px; }
+.bubble:nth-child(2) { left: 38%; width: 46px; height: 46px; animation-delay: 1.4s; animation-duration: 4.2s; }
+.bubble:nth-child(3) { left: 66%; width: 90px; height: 90px; animation-delay: 0.6s; animation-duration: 5.8s; }
+.bubble:nth-child(4) { left: 84%; width: 36px; height: 36px; animation-delay: 2.6s; animation-duration: 3.8s; }
+.bubble:nth-child(5) { left: 22%; width: 30px; height: 30px; animation-delay: 3.2s; animation-duration: 4.6s; }
+
+@keyframes float-up {
+to { transform: translateY(-420px); opacity: 0.2; }
+}
+
+/* Background 3: a big wave rolling along the bottom */
+.bigwave {
+position: absolute;
+left: 0;
+right: 0;
+bottom: 0;
+height: 14%;
+}
+
+.bigwave::after {
+content: "";
+position: absolute;
+inset: 0;
+background: rgba(255,255,255,0.3);
+}
+
+.bigwave svg {
+position: absolute;
+left: 0;
+bottom: 100%;
+width: 200%;
+height: 28px;
+animation: slide 3s linear infinite;
+}
+
+.bigwave svg path {
+fill: rgba(255,255,255,0.3);
+}
+
+.bigwave.back {
+height: 19%;
+}
+
+.bigwave.back::after {
+background: rgba(255,255,255,0.16);
+}
+
+.bigwave.back svg {
+animation-duration: 5s;
+animation-direction: reverse;
+}
+
+.bigwave.back svg path {
+fill: rgba(255,255,255,0.16);
+}
+
+@keyframes slide {
+to { transform: translateX(-50%); }
+}
+
+/* Background 4: ripples spreading out from behind the headline */
+.ripple {
+position: absolute;
+left: 50%;
+top: 42%;
+width: 60px;
+height: 60px;
+margin: -30px 0 0 -30px;
+border-radius: 50%;
+border: 2px solid rgba(255,255,255,0.55);
+animation: ripple 3.6s ease-out infinite;
+}
+
+/* Negative delays start each ring part-way through, so none sits still waiting its turn */
+.ripple:nth-child(2) { animation-delay: -1.2s; }
+.ripple:nth-child(3) { animation-delay: -2.4s; }
+
+@keyframes ripple {
+from { transform: scale(0.6); opacity: 1; }
+to { transform: scale(6); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+.fx * { animation: none !important; }
+}

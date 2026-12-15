@@ -240,3 +240,19 @@ font-weight: 700;
 text-decoration: underline;
 text-underline-offset: 2px;
 }
+
+/* Show the wording for whichever kind of reminder the user has turned on */
+.mode-popup .notify-only,
+.mode-notify .popup-only {
+display: none;
+}
+
+.small {
+font-size: 13.5px;
+color: var(--muted);
+margin-top: 6px;
+}
+
+#usenotifications {
+margin-top: 8px;
+}

@@ -31,7 +31,7 @@ $(document).ready(function() {
         }
     });
 
-    const syncKeys = ["os", "soundsOn"].concat(Object.keys(TIMERS).map(function(key) { return TIMERS[key].slider; }));
+    const syncKeys = ["os", "soundsOn", "popupReminders"].concat(Object.keys(TIMERS).map(function(key) { return TIMERS[key].slider; }));
     const localKeys = ["lastTab"].concat(Object.keys(TIMERS).map(function(key) { return TIMERS[key].started; }));
 
     chrome.storage.sync.get(syncKeys, function(sync) {
@@ -47,6 +47,7 @@ $(document).ready(function() {
             else if (sync.soundsOn === false) {
                 setMutedLook(true);
             }
+            $("#popupreminders").toggleClass("on", sync.popupReminders !== false); // On unless turned off
 
             showTab(TIMERS[local.lastTab] ? local.lastTab : "posture");
         });
@@ -175,6 +176,13 @@ $(document).ready(function() {
             setMutedLook(!nowOn);
             chrome.storage.sync.set({"soundsOn": nowOn});
         });
+    });
+
+    // Switches between normal notifications and pop-up reminder windows
+    $(document).on("click", "#popupreminders", function(){
+        const nowOn = !$(this).hasClass("on");
+        $(this).toggleClass("on", nowOn);
+        chrome.storage.sync.set({"popupReminders": nowOn});
     });
 
     // Preset chips set the slider

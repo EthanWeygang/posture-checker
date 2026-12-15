@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wave Background Variations</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,900&display=swap" rel="stylesheet">
+<style>
+:root { --ink: #23393a; --muted: #6f8586; --line: #e7e7e7; --page: #f4f7f7; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 32px 16px 64px; background: var(--page); color: var(--ink); font-family: 'DM Sans', sans-serif; }
+button { font-family: inherit; cursor: pointer; }
+.wrap { max-width: 1200px; margin: 0 auto; }
+h1 { margin: 0 0 6px; font-size: 26px; font-weight: 900; }
+.wrap > p { margin: 0 0 20px; color: var(--muted); max-width: 720px; line-height: 1.5; }
+section { margin-bottom: 48px; }
+h2 { margin: 0 0 4px; font-size: 19px; font-weight: 900; }
+section > p { margin: 0 0 14px; color: var(--muted); font-size: 14px; max-width: 760px; line-height: 1.5; }
+.row { display: flex; gap: 20px; flex-wrap: wrap; }
+.label { font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.replay { margin: 0 0 28px; height: 36px; padding: 0 16px; border-radius: 10px; border: 2px solid var(--line); background: #fff; font-weight: 700; color: var(--ink); }
+
+.desk { width: 372px; height: 300px; border-radius: 12px; position: relative; overflow: hidden; display: grid; place-items: center; background: linear-gradient(160deg, #c9d3dc, #aab7c4); }
+.desk::before { content: ""; position: absolute; inset: 18px 18px 40px; border-radius: 6px; background: #eef1f4; opacity: .55; }
+.desk::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: rgba(30,40,50,.35); }
+
+.win { position: relative; z-index: 1; width: 320px; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.28), 0 2px 6px rgba(0,0,0,.12); animation: pop .45s cubic-bezier(.2,1.5,.4,1); }
+@keyframes pop { from { transform: scale(.8) translateY(10px); opacity: 0; } to { transform: none; opacity: 1; } }
+.bar { height: 26px; background: #f1f3f4; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; font-size: 11px; color: #5f6368; }
+
+/* Design E, unchanged apart from the background layer */
+.body { position: relative; padding: 26px 24px 22px; text-align: center; color: #fff; background: var(--c); overflow: hidden; }
+.fx { position: absolute; inset: 0; pointer-events: none; }
+.content { position: relative; }
+.kicker { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+h3 { margin: 6px 0 6px; font-size: 30px; font-weight: 900; line-height: 1.05; }
+.msg { margin: 0 0 20px; font-size: 14px; line-height: 1.4; opacity: .95; }
+.btns { display: flex; gap: 8px; }
+.btn { flex: 1 1 0; min-width: 0; height: 42px; padding: 0 10px; border-radius: 12px; border: 2px solid #fff; background: #fff; color: var(--c-deep); font-size: 15px; font-weight: 900; white-space: nowrap; box-shadow: 0 6px 14px rgba(0,0,0,.12); }
+.btn.ghost { background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.75); box-shadow: none; }
+.btn:disabled { opacity: .5; cursor: default; }
+
+/* 0. Original: rotating blobs */
+.wave { position: absolute; left: -50%; width: 200%; height: 120px; bottom: -60px; border-radius: 45%; background: rgba(255,255,255,.18); animation: spin 9s linear infinite; }
+.wave.two { bottom: -72px; background: rgba(255,255,255,.12); animation-duration: 13s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* 1. Ripples: rings spread out from behind the headline, like a ping */
+.ripple { position: absolute; left: 50%; top: 42%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 2px solid rgba(255,255,255,.55); animation: ripple 3.6s ease-out infinite; }
+.ripple:nth-child(2) { animation-delay: 1.2s; }
+.ripple:nth-child(3) { animation-delay: 2.4s; }
+@keyframes ripple { from { transform: scale(.6); opacity: 1; } to { transform: scale(6); opacity: 0; } }
+
+/* 2. Rising tide: a lighter level fills the window from the bottom as time passes */
+.tide { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(255,255,255,.2); transition: height 1s linear; }
+.tide::before { content: ""; position: absolute; left: -10%; right: -10%; top: -10px; height: 20px; border-radius: 50%; background: rgba(255,255,255,.2); animation: slosh 3s ease-in-out infinite; }
+@keyframes slosh { 50% { transform: translateX(12px) scaleY(.7); } }
+
+/* 3. Breathing glow: one big soft circle slowly swells and fades behind the text */
+.glow { position: absolute; left: 50%; top: 45%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.35), rgba(255,255,255,0) 65%); animation: glow 4s ease-in-out infinite; }
+@keyframes glow { 0%,100% { transform: scale(.7); opacity: .6; } 50% { transform: scale(1.1); opacity: 1; } }
+
+/* 4. Sunrise: a big pale arc slowly lifts from the bottom edge, as if nudging you up */
+.sun { position: absolute; left: 50%; bottom: -230px; width: 340px; height: 340px; margin-left: -170px; border-radius: 50%; background: rgba(255,255,255,.18); box-shadow: 0 0 0 26px rgba(255,255,255,.08), 0 0 0 52px rgba(255,255,255,.05); animation: rise 6s ease-in-out infinite alternate; }
+@keyframes rise { to { transform: translateY(-34px); } }
+
+/* 5. Bold ripples: solid circles burst out from the middle and fill the window */
+.burst { position: absolute; left: 50%; top: 45%; width: 80px; height: 80px; margin: -40px 0 0 -40px; border-radius: 50%; background: rgba(255,255,255,.28); animation: burst 2.4s cubic-bezier(.2,.6,.3,1) infinite; }
+.burst:nth-child(2) { animation-delay: .8s; }
+.burst:nth-child(3) { animation-delay: 1.6s; }
+@keyframes burst { from { transform: scale(.2); opacity: .9; } to { transform: scale(5.5); opacity: 0; } }
+
+/* 6. Bubbles: big circles float up from the bottom, like you should be doing */
+.bubble { position: absolute; bottom: -90px; border-radius: 50%; background: rgba(255,255,255,.22); animation: float-up 5s ease-in infinite; }
+.bubble:nth-child(1) { left: 6%; width: 70px; height: 70px; }
+.bubble:nth-child(2) { left: 38%; width: 46px; height: 46px; animation-delay: 1.4s; animation-duration: 4.2s; }
+.bubble:nth-child(3) { left: 66%; width: 90px; height: 90px; animation-delay: .6s; animation-duration: 5.8s; }
+.bubble:nth-child(4) { left: 84%; width: 36px; height: 36px; animation-delay: 2.6s; animation-duration: 3.8s; }
+.bubble:nth-child(5) { left: 22%; width: 30px; height: 30px; animation-delay: 3.2s; animation-duration: 4.6s; }
+@keyframes float-up { to { transform: translateY(-380px); opacity: .2; } }
+
+/* 7. Big wave: a strong white wave sweeps across the bottom third, filling for Eyes */
+.bigwave { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; transition: height 1s linear; }
+.bigwave svg { position: absolute; left: 0; bottom: 100%; width: 200%; height: 28px; animation: slide 3s linear infinite; }
+.bigwave svg path { fill: rgba(255,255,255,.32); }
+.bigwave::after { content: ""; position: absolute; inset: 0; background: rgba(255,255,255,.32); }
+.bigwave.back svg { animation-duration: 5s; animation-direction: reverse; }
+.bigwave.back svg path, .bigwave.back::after { background: none; fill: rgba(255,255,255,.18); }
+.bigwave.back::after { background: rgba(255,255,255,.18); }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* 8. Heartbeat: the whole window throbs bright twice, then rests, like a pulse */
+.beat { position: absolute; left: 50%; top: 45%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.55), rgba(255,255,255,0) 60%); animation: beat 1.6s ease-out infinite; }
+@keyframes beat { 0% { transform: scale(.5); opacity: 0; } 12% { transform: scale(.9); opacity: 1; } 24% { transform: scale(.7); opacity: .3; } 36% { transform: scale(1); opacity: 1; } 70%,100% { transform: scale(1.2); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx * { animation: none !important; }
+}
+
+.notes { background: #fff; border-radius: 12px; padding: 20px 24px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.notes h2 { margin: 0 0 8px; font-size: 18px; }
+.notes ul { margin: 0; padding-left: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Design E: background options</h1>
+  <p>Same window every time; only the moving white shape behind the text changes. Each new one is tied to what the reminder is doing, so the motion means something.</p>
+  <button class="replay" id="replay">Replay animations</button>
+  <div id="sections"></div>
+  <div class="notes">
+    <h2>Notes</h2>
+    <ul>
+      <li>All of these are plain CSS, so they're light and won't slow anything down.</li>
+      <li>People with "reduce motion" turned on in their system would see the shape standing still.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const THEMES = {
+  posture: { c: "#6ecacd", "c-deep": "#3f9497" },
+  walk: { c: "#7ab8e8", "c-deep": "#3d7fb3" },
+  eyes: { c: "#8fd3a8", "c-deep": "#3f9a63" }
+};
+const MODES = {
+  posture: { label: "Posture", title: "Posture check", short: "Sit tall", msg: "Drop your shoulders and sit back." },
+  walk: { label: "Walk", title: "Time to move", short: "Get up!", msg: "Walk around for a couple of minutes." },
+  eyes: { label: "Eyes", title: "Eye break", short: "", msg: "Find something 20 ft (6 m) away." }
+};
+const ORDER = ["posture", "walk", "eyes"];
+
+const VARIANTS = [
+  { title: "Original: rolling waves", desc: "The current version, for comparison.",
+    fx: '<div class="wave"></div><div class="wave two"></div>' },
+  { title: "1. Ripples", desc: "Rings spread out from behind the headline, like a ping or a tap on the shoulder. Says \"hey, over here\" without being loud.",
+    fx: '<div class="ripple"></div><div class="ripple"></div><div class="ripple"></div>' },
+  { title: "2. Rising tide", desc: "A lighter level slowly fills the window from the bottom, so the background shows time passing. For Eyes it fills in exactly 20 seconds and finishes as Done unlocks; for Posture and Walk it fills over 20 seconds as a gentle \"go on then\".",
+    fx: '<div class="tide" data-tide></div>' },
+  { title: "3. Breathing glow", desc: "One soft light behind the text slowly swells and fades, at a calm breathing pace. The most relaxing of the set.",
+    fx: '<div class="glow"></div>' },
+  { title: "4. Sunrise", desc: "A big pale arc slowly lifts from the bottom edge and settles back, like a sun coming up. A quiet nudge to get up.",
+    fx: '<div class="sun"></div>' },
+  { title: "5. Bold ripples", desc: "Ripples, turned up: solid circles burst out from the middle and wash over the whole window. Clearly an alert, still friendly.",
+    fx: '<div class="burst"></div><div class="burst"></div><div class="burst"></div>' },
+  { title: "6. Bubbles", desc: "Big circles keep floating up from the bottom, like a fizzy drink. Lively, and it literally says \"up\".",
+    fx: '<div class="bubble"></div><div class="bubble"></div><div class="bubble"></div><div class="bubble"></div><div class="bubble"></div>' },
+  { title: "7. Big wave", desc: "The original idea, made obvious: a real wave rolls across the bottom of the window. On Eyes the water rises to the top over the 20 seconds.",
+    fx: '<div class="bigwave back" data-wave><svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0z"/></svg></div>' +
+        '<div class="bigwave" data-wave><svg viewBox="0 0 200 20" preserveAspectRatio="none"><path d="M0 10 Q 25 0 50 10 T 100 10 T 150 10 T 200 10 V20 H0z"/></svg></div>' },
+  { title: "8. Heartbeat", desc: "A bright glow throbs twice then rests, over and over, like a pulse. Hard to ignore without being frantic.",
+    fx: '<div class="beat"></div>' }
+];
+
+const timers = [];
+
+function render(v, mode) {
+  const m = MODES[mode];
+  const head = mode === "eyes" ? '<span data-n>20</span> seconds' : m.short;
+  const btns = mode === "eyes"
+    ? '<button class="btn ghost">Skip</button><button class="btn" data-done disabled>Done</button>'
+    : '<button class="btn ghost">Snooze</button><button class="btn">Done</button>';
+  return '<div class="bar"><span>Posture Checker</span><span>×</span></div>' +
+    '<div class="body"><div class="fx">' + v.fx + '</div><div class="content"><div class="kicker">' + m.title + '</div>' +
+    '<h3>' + head + '</h3><p class="msg">' + m.msg + '</p><div class="btns">' + btns + '</div></div></div>';
+}
+
+// Counts the eye break down and grows the tide; the tide also fills for the other modes
+function animate(win, mode) {
+  const n = win.querySelector("[data-n]");
+  const tide = win.querySelector("[data-tide]");
+  const waves = mode === "eyes" ? win.querySelectorAll("[data-wave]") : [];
+  const done = win.querySelector("[data-done]");
+  let left = 20;
+  const t = setInterval(function () {
+    left -= 1;
+    if (n) n.textContent = left;
+    if (tide) tide.style.height = ((20 - left) / 20 * 100) + "%";
+    waves.forEach(function (w, i) { w.style.height = (38 + (20 - left) / 20 * 62 + (i === 0 ? 4 : 0)) + "%"; });
+    if (left <= 0) {
+      clearInterval(t);
+      if (n) n.parentNode.textContent = "Done!";
+      if (done) done.disabled = false;
+    }
+  }, 1000);
+  timers.push(t);
+}
+
+function build() {
+  timers.forEach(clearInterval);
+  timers.length = 0;
+  const root = document.getElementById("sections");
+  root.innerHTML = "";
+  VARIANTS.forEach(function (v) {
+    const sec = document.createElement("section");
+    sec.innerHTML = "<h2>" + v.title + "</h2><p>" + v.desc + "</p>";
+    const row = document.createElement("div");
+    row.className = "row";
+    ORDER.forEach(function (mode) {
+      const col = document.createElement("div");
+      col.innerHTML = '<div class="label">' + MODES[mode].label + '</div>';
+      const desk = document.createElement("div");
+      desk.className = "desk";
+      const win = document.createElement("div");
+      win.className = "win";
+      Object.keys(THEMES[mode]).forEach(function (k) { win.style.setProperty("--" + k, THEMES[mode][k]); });
+      win.innerHTML = render(v, mode);
+      desk.appendChild(win);
+      col.appendChild(desk);
+      row.appendChild(col);
+      animate(win, mode);
+    });
+    sec.appendChild(row);
+    root.appendChild(sec);
+  });
+}
+
+document.getElementById("replay").addEventListener("click", build);
+build();
+</script>
+</body>
+</html>
